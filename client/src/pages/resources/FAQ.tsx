@@ -453,7 +453,7 @@ export default function FAQ() {
         </script>
       </Helmet>
 
-      <div className="min-h-screen bg-[#FAF9F6] pt-[112px] sm:pt-[116px] lg:pt-[132px]">
+      <div className="min-h-screen bg-[#FAF9F6] pt-[120px] sm:pt-[116px] lg:pt-[132px]">
         {/* Hero Section */}
         <section className="relative bg-[#173d24] text-white pt-24 pb-24 px-6 overflow-hidden border-b border-[#8DBD42]/20">
           <img

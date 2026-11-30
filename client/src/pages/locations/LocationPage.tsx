@@ -333,7 +333,7 @@ export default function LocationPage() {
         schemas={[schema]}
       />
 
-      <div className="min-h-screen bg-brand-linen pt-[112px] sm:pt-[116px] lg:pt-[132px]">
+      <div className="min-h-screen bg-brand-linen pt-[120px] sm:pt-[116px] lg:pt-[132px]">
 
         {/* ── Hero — with trust strip anchored at bottom ── */}
         <section className="relative overflow-hidden bg-white lg:min-h-[calc(100svh-132px)] lg:flex lg:flex-col">

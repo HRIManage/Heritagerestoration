@@ -465,12 +465,8 @@ export default function Home() {
           { autoAlpha: 1, y: 0, duration: 1.35, stagger: 0.18 },
           0.18
         )
-        .fromTo(
-          "[data-gsap-hero-button]",
-          { autoAlpha: 0, y: 22, scale: 0.96 },
-          { autoAlpha: 1, y: 0, scale: 1, duration: 1.1, stagger: 0.16 },
-          0.9
-        )
+        // The hero call buttons are deliberately not animated in: the 24/7
+        // dispatch button must be visible and tappable from the first paint.
         .fromTo(
           "[data-gsap-explore]",
           { autoAlpha: 0, y: 16 },
@@ -746,7 +742,7 @@ export default function Home() {
         <section
           id="home-hero"
           ref={heroRef}
-          className="relative overflow-hidden bg-[#173d24] pt-[112px] sm:pt-[116px] lg:pt-[132px] min-h-[calc(100svh-56px)] lg:min-h-[100svh] flex flex-col"
+          className="relative overflow-hidden bg-[#173d24] pt-[120px] sm:pt-[116px] lg:pt-[132px] min-h-[calc(100svh-56px)] lg:min-h-[100svh] flex flex-col"
         >
           <img
             data-gsap-hero-image
@@ -828,24 +824,14 @@ export default function Home() {
               </FadeUp>
               {/* CTAs */}
               <FadeUp triggerImmediately={true} delay={0.38}>
-                <motion.div
+                <div
                   className="mt-7 sm:mt-10 lg:mt-12 midh:mt-10 short:mt-10 flex flex-wrap items-center gap-3 sm:gap-4"
-                  initial="hidden"
-                  animate="visible"
-                  variants={{
-                    hidden: {},
-                    visible: { transition: { staggerChildren: 0.18, delayChildren: 0.16 } },
-                  }}
                 >
                   <motion.a
                     data-gsap-hero-button
                     href="tel:+13604561886"
                     className="btn-3d group inline-flex items-center gap-2.5 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 text-[15px] font-bold transition-all duration-300 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(141,189,66,0.25)] active:translate-y-0"
                     style={bodyStyle}
-                    variants={{
-                      hidden: { opacity: 0, y: 18, scale: 0.92 },
-                      visible: { opacity: 1, y: 0, scale: 1 },
-                    }}
                     transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -2, scale: 1.025 }}
                     whileTap={{ scale: 0.98 }}
@@ -864,17 +850,13 @@ export default function Home() {
                       data-gsap-hero-button
                       className="group inline-flex items-center gap-2 border-2 border-[#173d24]/30 hover:border-[#173d24] text-[#173d24] px-7 py-[14px] text-[15px] font-bold transition-all duration-300 bg-white/60 hover:bg-white/90 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(0,0,0,0.05)] active:translate-y-0 cursor-pointer"
                       style={bodyStyle}
-                      variants={{
-                        hidden: { opacity: 0, y: 18, scale: 0.92 },
-                        visible: { opacity: 1, y: 0, scale: 1 },
-                      }}
                       transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
                       whileHover={{ y: -2, scale: 1.025 }}
                       whileTap={{ scale: 0.98 }}
                     >
                       Request an assessment
                     </motion.a>
-                </motion.div>
+                </div>
               </FadeUp>
               <FadeUp triggerImmediately={true} delay={0.5}>
                 <Link

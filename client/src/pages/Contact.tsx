@@ -130,7 +130,7 @@ export default function Contact() {
       <div className="min-h-screen bg-[#F7F4EE]">
 
         {/* Hero */}
-        <section className="relative pt-[calc(112px+2rem)] sm:pt-[calc(116px+2rem)] lg:pt-[calc(100px+3rem)] pb-14 md:pb-20 bg-[#173d24] text-white overflow-hidden">
+        <section className="relative pt-[calc(120px+2rem)] sm:pt-[calc(116px+2rem)] lg:pt-[calc(100px+3rem)] pb-14 md:pb-20 bg-[#173d24] text-white overflow-hidden">
           {/* Subtle texture overlay */}
           <div className="absolute inset-0 bg-gradient-to-br from-[#173d24]/90 via-[#173d24] to-[#173d24] pointer-events-none" />
           <img

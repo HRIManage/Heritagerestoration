@@ -162,7 +162,7 @@ export default function Header({
     <>
       {/* ── GREEN UTILITY BAR ── */}
       <div className="bg-[#173d24] text-white absolute top-0 left-0 right-0 z-50">
-        <div className="max-w-[1280px] mx-auto pl-4 pr-0 sm:px-6 flex items-stretch sm:items-center justify-between h-10 sm:h-11">
+        <div className="max-w-[1280px] mx-auto pl-4 pr-0 sm:px-6 flex items-stretch sm:items-center justify-between h-12 sm:h-11">
           {/* Desktop left: phone + email + tagline | Mobile: live tagline */}
           <div className="flex items-center gap-4">
             <a
@@ -195,11 +195,17 @@ export default function Header({
           <div className="flex items-stretch sm:items-center gap-3">
             <a
               href="tel:+13604561886"
-              className="sm:hidden relative flex items-center gap-1.5 bg-[#E32B2B] text-white px-4 font-black text-[12px] uppercase tracking-[0.08em] overflow-hidden"
+              aria-label="Call 24/7 dispatch at (360) 456-1886"
+              className="sm:hidden relative flex flex-col items-center justify-center bg-[#E32B2B] text-white px-4 overflow-hidden"
             >
               <span className="absolute inset-0 bg-[#E32B2B] animate-ping opacity-30 pointer-events-none" />
-              <Phone size={13} className="relative" />
-              <span className="relative">24/7 Dispatch</span>
+              <span className="relative flex items-center gap-1.5 font-black text-[12px] leading-none uppercase tracking-[0.08em]">
+                <Phone size={12} />
+                Call 24/7
+              </span>
+              <span className="relative mt-1 font-bold text-[13px] leading-none tracking-[0.02em] whitespace-nowrap">
+                (360) 456-1886
+              </span>
             </a>
             <a
               href="https://www.facebook.com/people/Heritage-Restoration/61596898621251/"
@@ -226,7 +232,7 @@ export default function Header({
       {/* ── MOBILE NAV (< lg) ── */}
       <nav
         className={`lg:hidden left-0 right-0 z-40 ${
-          scrolled ? "fixed top-0" : "absolute top-10 sm:top-11"
+          scrolled ? "fixed top-0" : "absolute top-12 sm:top-11"
         }`}
         style={{ WebkitOverflowScrolling: "touch" }}
       >
@@ -650,7 +656,9 @@ export default function Header({
                 className="btn-3d relative bg-[#E32B2B] hover:bg-[#c42424] text-white inline-flex items-center gap-2 px-3 xl:px-4 2xl:px-5 py-2.5 uppercase tracking-[0.1em] text-xs xl:text-[13px] 2xl:text-[15px] font-bold shadow-lg hover:scale-105 hover:shadow-[0_4px_20px_rgba(227,43,43,0.5)] transition-all duration-200 whitespace-nowrap"
               >
                 <Phone size={14} />
-                24/7 Dispatch
+                {/* narrow desktops only have room for the number */}
+                <span className="hidden xl:inline">24/7 Dispatch</span>
+                <span className="tracking-[0.04em]">(360) 456-1886</span>
               </a>
             </div>
           </div>

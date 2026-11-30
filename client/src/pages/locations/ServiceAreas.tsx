@@ -115,7 +115,7 @@ export default function ServiceAreas() {
         </script>
       </Helmet>
 
-      <div className="bg-white pt-[112px] sm:pt-[116px] lg:pt-[132px]">
+      <div className="bg-white pt-[120px] sm:pt-[116px] lg:pt-[132px]">
         <ServiceHeader
           title="Areas We Serve"
           subtitle="Western Washington"

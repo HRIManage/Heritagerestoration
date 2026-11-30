@@ -70,7 +70,7 @@ export default function ContentsServices() {
 
       <div className="min-h-screen">
         {/* Editorial Collage Hero Section */}
-        <section className="relative bg-[#173d24] text-white border-b border-[#8DBD42]/20 overflow-hidden pt-[112px] sm:pt-[116px] lg:pt-[132px]">
+        <section className="relative bg-[#173d24] text-white border-b border-[#8DBD42]/20 overflow-hidden pt-[120px] sm:pt-[116px] lg:pt-[132px]">
           <div className="max-w-[1280px] mx-auto px-6 py-10 md:py-16 relative z-10 lg:min-h-[calc(100svh-132px)] lg:flex lg:flex-col lg:justify-center">
             <div className="grid md:grid-cols-12 items-center gap-12">
               {/* Left Column: Heading and description details */}
