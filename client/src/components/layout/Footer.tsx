@@ -52,7 +52,7 @@ export default function Footer({
             </p>
             <div className="flex gap-4">
               <a
-                href="https://www.facebook.com/heritagerestorationinc/"
+                href="https://www.facebook.com/people/Heritage-Restoration/61596898621251/"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Heritage Restoration on Facebook"
@@ -61,7 +61,7 @@ export default function Footer({
                 <Facebook size={18} />
               </a>
               <a
-                href="https://www.instagram.com/heritagerestorationwa/"
+                href="https://www.instagram.com/heritagerestoration_wa?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw=="
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Heritage Restoration on Instagram"

@@ -202,7 +202,7 @@ export default function Header({
               <span className="relative">24/7 Dispatch</span>
             </a>
             <a
-              href="https://www.facebook.com/heritagerestorationinc/"
+              href="https://www.facebook.com/people/Heritage-Restoration/61596898621251/"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:block hover:text-[#a9d468] transition-colors"
@@ -211,7 +211,7 @@ export default function Header({
               <Facebook size={15} />
             </a>
             <a
-              href="https://www.instagram.com/heritagerestorationwa/"
+              href="https://www.instagram.com/heritagerestoration_wa?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw=="
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:block hover:text-[#a9d468] transition-colors"
@@ -244,6 +244,9 @@ export default function Header({
             <img
               src={LOGO}
               alt="Heritage Restoration"
+              width={906}
+              height={252}
+              decoding="async"
               className="h-full w-auto object-contain max-w-[230px]"
             />
           </Link>
@@ -474,6 +477,9 @@ export default function Header({
               <img
                 src={LOGO}
                 alt="Heritage Restoration Logo"
+                width={906}
+                height={252}
+                decoding="async"
                 className="h-full w-auto object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)] hover:scale-102 transition-transform duration-300"
               />
             </Link>

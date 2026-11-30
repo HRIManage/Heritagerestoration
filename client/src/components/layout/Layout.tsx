@@ -7,7 +7,12 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-export default function Layout({ children }: LayoutProps) {
+/**
+ * The site's header, footer and phone call bar. App.tsx renders this once,
+ * outside the per-page loading boundary, so it stays mounted while visitors
+ * move between pages and the logo never blinks out and back in.
+ */
+export function SiteShell({ children }: LayoutProps) {
   return (
     <div className="min-h-screen bg-white text-[#3F4143] flex flex-col">
       <Header />
@@ -22,4 +27,12 @@ export default function Layout({ children }: LayoutProps) {
       <MobileCallBar />
     </div>
   );
+}
+
+/**
+ * Pages still wrap themselves in <Layout>. The shell around them now comes from
+ * SiteShell in App.tsx, so this only passes the page content through.
+ */
+export default function Layout({ children }: LayoutProps) {
+  return <>{children}</>;
 }

@@ -148,7 +148,7 @@ export const BUSINESS_SCHEMA = {
     reviewCount: "47",
   },
   sameAs: [
-    "https://www.facebook.com/heritagerestorationinc/",
-    "https://www.instagram.com/heritagerestorationwa/",
+    "https://www.facebook.com/people/Heritage-Restoration/61596898621251/",
+    "https://www.instagram.com/heritagerestoration_wa?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw==",
   ],
 };

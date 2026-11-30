@@ -97,7 +97,6 @@ const fallbackTestimonials: DisplayReview[] = [
   },
 ];
 
-import FadeIn from "@/components/ui/FadeIn";
 import TrustBadges from "@/components/TrustBadges";
 import StaticTrustBar from "@/components/StaticTrustBar";
 
@@ -114,23 +113,15 @@ function FadeUp({
   style?: React.CSSProperties;
   triggerImmediately?: boolean;
 }) {
-  // Only the hero animates in; everything below it is simply there on scroll.
-  if (!triggerImmediately) {
-    return (
-      <div className={className} style={style}>
-        {children}
-      </div>
-    );
-  }
+  // The hero's entrance is driven by the GSAP timeline (data-gsap-hero-*), so
+  // this wrapper no longer animates. Running framer-motion here as well faded
+  // the same elements twice and made the hero flicker in on load.
+  void delay;
+  void triggerImmediately;
   return (
-    <FadeIn
-      delay={delay}
-      className={className}
-      style={style}
-      triggerImmediately={triggerImmediately}
-    >
+    <div className={className} style={style}>
       {children}
-    </FadeIn>
+    </div>
   );
 }
 
@@ -888,6 +879,7 @@ export default function Home() {
               <FadeUp triggerImmediately={true} delay={0.5}>
                 <Link
                   href="/commercial"
+                  data-gsap-explore
                   className="mt-6 sm:mt-8 midh:mt-7 short:mt-6 inline-flex items-center gap-2 text-[14px] font-bold text-[#173d24] underline decoration-[#8DBD42] decoration-2 underline-offset-4 hover:text-[#44781a] transition-colors"
                   style={bodyStyle}
                 >

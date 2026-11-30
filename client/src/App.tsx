@@ -1,7 +1,8 @@
 import { Helmet, HelmetProvider } from "react-helmet-async";
 import { Route, Switch, useLocation, Router as WouterRouter } from "wouter";
-import { Suspense, useEffect, type ComponentType } from "react";
+import { Suspense, useEffect, type ComponentType, type ReactNode } from "react";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { SiteShell } from "./components/layout/Layout";
 import { ThemeProvider } from "./contexts/ThemeContext";
 
 const GSC_VERIFICATION = (
@@ -94,13 +95,26 @@ const PAGE_ROUTES: [string, { load: () => Promise<void> }][] = [
   ["/thank-you", ThankYou],
 ];
 
-/** Loads the page for `pathname` (so the first render never has to wait). */
-export function preloadRoute(pathname: string): Promise<void> {
+function findPage(pathname: string) {
   const clean = pathname.replace(/\/+$/, "") || "/";
-  const hit = PAGE_ROUTES.find(([pattern]) =>
+  return PAGE_ROUTES.find(([pattern]) =>
     new RegExp("^" + pattern.replace(/:[^/]+/g, "[^/]+") + "$").test(clean)
   );
+}
+
+/** Loads the page for `pathname` (so the first render never has to wait). */
+export function preloadRoute(pathname: string): Promise<void> {
+  const hit = findPage(pathname);
   return hit ? hit[1].load() : Promise.resolve();
+}
+
+/**
+ * Keeps the header and footer mounted across page changes (and visible while a
+ * page's code is still downloading). Unknown URLs get the bare 404 page, as before.
+ */
+function SiteFrame({ children }: { children: ReactNode }) {
+  const [location] = useLocation();
+  return findPage(location) ? <SiteShell>{children}</SiteShell> : <>{children}</>;
 }
 
 /** Fetches every remaining page in the background so later clicks are instant. */
@@ -172,9 +186,11 @@ function App({ ssrPath, helmetContext }: AppProps = {}) {
         <ThemeProvider defaultTheme="light">
           <WouterRouter ssrPath={ssrPath}>
             <ScrollToTop />
-            <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" aria-busy="true" />}>
-              <Router />
-            </Suspense>
+            <SiteFrame>
+              <Suspense fallback={<div className="min-h-screen bg-[#FAF9F6]" aria-busy="true" />}>
+                <Router />
+              </Suspense>
+            </SiteFrame>
           </WouterRouter>
         </ThemeProvider>
       </ErrorBoundary>
