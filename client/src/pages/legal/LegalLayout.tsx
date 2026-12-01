@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
+import { buildBreadcrumbSchema } from "@/seo";
 import Layout from "@/components/layout/Layout";
 import Container from "@/components/ui/Container";
 import FadeIn from "@/components/ui/FadeIn";
@@ -22,13 +23,22 @@ export default function LegalLayout({
   return (
     <Layout>
       <Helmet>
-        <title>{title} | Heritage Restoration</title>
+        {/* one string: split text children render as an empty <title> */}
+        <title>{`${title} | Heritage Restoration`}</title>
         <meta property="og:title" content={`${title} | Heritage Restoration`} />
         <meta property="og:image" content="https://www.firewaterstorm.com/photo/hero-new.jpg" />
         <meta name="description" content={description} />
         <link rel="canonical" href={canonical} />
         <meta property="og:url" content={canonical} />
         <meta name="robots" content="index, follow" />
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: title, url: new URL(canonical).pathname },
+            ])
+          )}
+        </script>
       </Helmet>
 
       {/* Hero band */}

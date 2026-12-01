@@ -730,9 +730,13 @@ export default function Home() {
           {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
+            "@id": "https://www.firewaterstorm.com/#website",
+            // The site name Google Search shows instead of the domain.
             name: "Heritage Restoration",
             alternateName: "Heritage Restoration Inc.",
             url: "https://www.firewaterstorm.com/",
+            inLanguage: "en-US",
+            publisher: { "@id": "https://www.firewaterstorm.com/#business" },
           })}
         </script>
       </Helmet>

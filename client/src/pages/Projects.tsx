@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { buildBreadcrumbSchema } from "@/seo";
 import PageCTA from "@/components/PageCTA";
 import Layout from "@/components/layout/Layout";
 import { useState, useRef } from "react";
@@ -80,6 +81,14 @@ export default function Projects() {
           name="description"
           content="View our portfolio of fire, water, and storm damage restoration projects across Washington State."
         />
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Our Projects", url: "/projects" },
+            ])
+          )}
+        </script>
       </Helmet>
 
       <div className="min-h-screen bg-[#FAF9F6] pt-[120px] sm:pt-[116px] lg:pt-[132px]">

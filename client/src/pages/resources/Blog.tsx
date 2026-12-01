@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { buildBreadcrumbSchema } from "@/seo";
 import PageCTA from "@/components/PageCTA";
 import Layout from "@/components/layout/Layout";
 import { Calendar, User, ArrowRight, Phone } from "lucide-react";
@@ -69,6 +70,14 @@ export default function Blog() {
           name="description"
           content="Expert advice on fire, water, and storm damage restoration. Stay informed about property maintenance and insurance claims."
         />
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Blog", url: "/resources/blog" },
+            ])
+          )}
+        </script>
       </Helmet>
 
       <div className="min-h-screen bg-[#FAF9F6] pt-[120px] sm:pt-[116px] lg:pt-[132px]">

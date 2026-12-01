@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Phone, Mail, MapPin, Clock, Send, Shield, BadgeCheck, Zap } from "lucide-react";
 import { Helmet } from "react-helmet-async";
+import { buildBreadcrumbSchema } from "@/seo";
 import { useLocation } from "wouter";
 import Layout from "@/components/layout/Layout";
 import FadeIn from "@/components/ui/FadeIn";
@@ -91,39 +92,25 @@ export default function Contact() {
           content="24/7 emergency contact for fire, water, and storm damage restoration services."
         />
         <meta property="og:type" content="website" />
+        {/* The business itself is described once, site-wide, in index.html. */}
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "LocalBusiness",
-            name: "Heritage Restoration",
-            telephone: "+1-360-456-1886",
-            email: "office@firewaterstorm.com",
-            address: [
-              {
-                "@type": "PostalAddress",
-                streetAddress: "8695 Martin Way E, Unit 103",
-                addressLocality: "Lacey",
-                addressRegion: "WA",
-                postalCode: "98516",
-              },
-              {
-                "@type": "PostalAddress",
-                streetAddress: "1581 N. National Ave",
-                addressLocality: "Chehalis",
-                addressRegion: "WA",
-                postalCode: "98532",
-              },
-            ],
-            areaServed: "WA",
-            openingHoursSpecification: {
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: [
-                "Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday",
-              ],
-              opens: "00:00",
-              closes: "23:59",
-            },
+            "@type": "ContactPage",
+            "@id": "https://www.firewaterstorm.com/contact#webpage",
+            url: "https://www.firewaterstorm.com/contact",
+            name: "Contact Us | Heritage Restoration",
+            isPartOf: { "@id": "https://www.firewaterstorm.com/#website" },
+            about: { "@id": "https://www.firewaterstorm.com/#business" },
           })}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Contact Us", url: "/contact" },
+            ])
+          )}
         </script>
       </Helmet>
 

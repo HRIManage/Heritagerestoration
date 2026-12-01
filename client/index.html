@@ -15,10 +15,10 @@
          route (two <title>, two descriptions, two of every OG tag, etc.).
          A build-time prerender step would let these move back into static HTML. -->
 
-    <!-- Favicon (drop favicon.png into /public to activate) -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon.png" />
-    <link rel="shortcut icon" href="/favicon.png" />
+    <!-- Favicon: square icons (Google Search needs a multiple of 48px) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
 
     <!-- Mobile / PWA -->
     <meta name="theme-color" content="#8DBD42" />
@@ -26,7 +26,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Heritage Restoration" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
     <!-- Site-wide social tags (pages add title/description/url/image via Helmet) -->
     <meta property="og:site_name" content="Heritage Restoration" />
@@ -42,11 +42,13 @@
       title="AI/LLM site summary"
     />
 
-    <!-- Full LocalBusiness structured data -->
+    <!-- The one official business entity, on every page. Other schema on the
+         site refers to it by this @id instead of repeating it. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+        "@id": "https://www.firewaterstorm.com/#business",
         "name": "Heritage Restoration",
         "alternateName": "Heritage Restoration Inc.",
         "description": "Professional 24/7 fire, water, and storm damage restoration in Western Washington. IICRC certified, locally owned since 2004. We advocate for homeowners through every step of the insurance and reconstruction process.",
@@ -57,6 +59,14 @@
         "image": "https://www.firewaterstorm.com/photo/hero-new.jpg",
         "foundingDate": "2004",
         "priceRange": "$$",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "8695 Martin Way E, Unit 103",
+          "addressLocality": "Lacey",
+          "addressRegion": "WA",
+          "postalCode": "98516",
+          "addressCountry": "US"
+        },
         "location": [
           {
             "@type": "Place",

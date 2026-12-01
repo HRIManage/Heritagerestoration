@@ -106,6 +106,14 @@ export default function BillOfRights() {
           name="description"
           content="An educational overview of 12 provisions common in homeowner insurance policies after property damage. General information, not legal advice."
         />
+        <script type="application/ld+json">
+          {JSON.stringify(
+            buildBreadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Homeowner Bill of Rights", url: "/resources/bill-of-rights" },
+            ])
+          )}
+        </script>
       </Helmet>
 
       <div className="min-h-screen bg-brand-linen pt-[120px] sm:pt-[116px] lg:pt-[132px]">

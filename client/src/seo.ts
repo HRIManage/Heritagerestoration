@@ -267,8 +267,7 @@ export const COMMERCIAL_SERVICE_SCHEMA = buildServiceSchema(
 
 // ─── Location (city) landing page schema ────────────────────────────────────
 /**
- * Builds a JSON-LD @graph for a city service-area page: a LocalBusiness node
- * scoped to the city, the four core Services with areaServed = City, a
+ * Builds a JSON-LD @graph for a city service-area page: the four core Services with areaServed = City, a
  * BreadcrumbList, and a FAQPage. Returned as a single object ready to JSON
  * stringify into one <script type="application/ld+json">.
  */
@@ -314,43 +313,13 @@ export const buildLocationSchema = (city: {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
-        "@id": `${url}#business`,
-        name: `Heritage Restoration — ${city.full}`,
-        description: `24/7 emergency fire, water, and storm damage restoration in ${city.full}. IICRC-certified technicians, 60-minute response, and direct insurance billing serving ${city.county} since 2004.`,
-        url,
-        telephone: "+1-360-456-1886",
-        email: "office@firewaterstorm.com",
-        parentOrganization: { "@id": `${BASE_URL}/#business` },
-        priceRange: "$$",
-        areaServed: cityNode,
-        geo: {
-          "@type": "GeoCoordinates",
-          latitude: city.lat,
-          longitude: city.lng,
-        },
-        openingHoursSpecification: {
-          "@type": "OpeningHoursSpecification",
-          dayOfWeek: [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday",
-          ],
-          opens: "00:00",
-          closes: "23:59",
-        },
-      },
       ...services.map(s => ({
         "@type": "Service",
         name: s.name,
         url: `${BASE_URL}${s.path}`,
         serviceType: s.name,
-        provider: { "@id": `${url}#business` },
+        // The real business (index.html), not a separate per-city copy.
+        provider: { "@id": `${BASE_URL}/#business` },
         areaServed: cityNode,
       })),
       buildBreadcrumbSchema([

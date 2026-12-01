@@ -271,7 +271,7 @@ export default defineConfig(({ command }) => ({
       hostname: BASE_URL,
       dynamicRoutes: [...SITEMAP_ROUTES],
       // Search Console verification file and the SPA fallback shell are not pages.
-      exclude: ["/googled4d8796cc5dd4227", "/spa"],
+      exclude: ["/googled4d8796cc5dd4227", "/google9becc6a3a2955dbb", "/spa"],
       outDir: BUILD_OUT_DIR,
       readable: true,
       changefreq: {
