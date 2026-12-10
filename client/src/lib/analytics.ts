@@ -80,6 +80,40 @@ export function trackCallClick(location: string = "unknown") {
   }
 }
 
+/**
+ * Lead de-duplication across the redirect to /thank-you.
+ *
+ * The thank-you page is a normal, shareable URL, so firing the conversion on
+ * every mount would also count direct visits and browser refreshes as leads.
+ * Instead, a form sets a one-shot flag on successful submit (markLeadPending),
+ * and the thank-you page consumes it exactly once (consumeLeadConversion):
+ *   - genuine submit → flag present → fires once, then clears the flag
+ *   - refresh of /thank-you → flag already cleared → does not fire
+ *   - direct / shared visit to /thank-you → no flag → does not fire
+ */
+const LEAD_PENDING_KEY = "hr_lead_pending";
+
+/** Call right before redirecting to /thank-you after a successful submit. */
+export function markLeadPending() {
+  try {
+    sessionStorage.setItem(LEAD_PENDING_KEY, "1");
+  } catch {
+    /* sessionStorage unavailable (private mode / SSR) — ignore */
+  }
+}
+
+/** On the thank-you page: fire the lead once iff a submit set the flag. */
+export function consumeLeadConversion(context: string = "contact_form") {
+  try {
+    if (sessionStorage.getItem(LEAD_PENDING_KEY) !== "1") return false;
+    sessionStorage.removeItem(LEAD_PENDING_KEY);
+  } catch {
+    return false;
+  }
+  trackLead(context);
+  return true;
+}
+
 function loadScript(src: string) {
   const s = document.createElement("script");
   s.async = true;
@@ -115,8 +149,13 @@ export function initAnalytics() {
   // ── Google (GA4 + Ads share one gtag instance) ──────────────────────────
   if (gaConfigured() || adsConfigured()) {
     window.dataLayer = window.dataLayer || [];
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer!.push(args);
+    // IMPORTANT: gtag.js only treats dataLayer entries that are the native
+    // `arguments` object as commands. Pushing a plain array (e.g. a rest-param
+    // `...args`) is silently ignored, so the tag loads but no hits are ever
+    // sent. Use a classic function that pushes `arguments`.
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
     };
     window.gtag("js", new Date());
 

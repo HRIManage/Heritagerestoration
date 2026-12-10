@@ -5,12 +5,13 @@ import { CheckCircle, Phone, ArrowLeft } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import Container from "@/components/ui/Container";
 import FadeIn from "@/components/ui/FadeIn";
-import { trackLead } from "@/lib/analytics";
+import { consumeLeadConversion } from "@/lib/analytics";
 
 export default function ThankYou() {
-  // Fire the lead conversion across GA4 / Google Ads / Meta Pixel once.
+  // Fire the lead conversion once — but only when we arrived here from a real
+  // form submission (a direct visit or refresh of /thank-you must not count).
   useEffect(() => {
-    trackLead("contact_form");
+    consumeLeadConversion("contact_form");
   }, []);
 
   return (

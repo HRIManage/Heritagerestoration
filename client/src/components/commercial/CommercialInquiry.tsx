@@ -6,6 +6,7 @@ import {
   mailtoFallback,
   submitIntake,
 } from "@/lib/web3forms";
+import { markLeadPending } from "@/lib/analytics";
 import { MAIN_PHONE } from "@/data/commercial";
 
 const REQUEST_TYPES = [
@@ -99,6 +100,7 @@ export default function CommercialInquiry({
     try {
       const ok = await submitIntake(payload);
       if (ok) {
+        markLeadPending();
         setLocation("/thank-you");
       } else {
         setError(
