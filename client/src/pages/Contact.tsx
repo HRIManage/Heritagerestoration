@@ -12,6 +12,7 @@ import {
   mailtoFallback,
   submitIntake,
 } from "@/lib/web3forms";
+import { markLeadPending } from "@/lib/analytics";
 import TrustBadges from "@/components/TrustBadges";
 
 export default function Contact() {
@@ -57,6 +58,7 @@ export default function Contact() {
     try {
       const success = await submitIntake(formData);
       if (success) {
+        markLeadPending();
         setLocation("/thank-you");
       } else {
         setError(

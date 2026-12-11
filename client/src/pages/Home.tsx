@@ -49,6 +49,7 @@ import {
   mailtoFallback,
   submitIntake,
 } from "@/lib/web3forms";
+import { markLeadPending } from "@/lib/analytics";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -332,6 +333,7 @@ export default function Home() {
     try {
       const success = await submitIntake(formData);
       if (success) {
+        markLeadPending();
         setLocation("/thank-you");
       } else {
         setFormError(
