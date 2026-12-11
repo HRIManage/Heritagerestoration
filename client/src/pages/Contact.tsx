@@ -118,17 +118,15 @@ export default function Contact() {
 
         {/* Hero */}
         <section className="relative pt-[calc(120px+2rem)] sm:pt-[calc(116px+2rem)] lg:pt-[calc(100px+3rem)] pb-14 md:pb-20 bg-[#173d24] text-white overflow-hidden">
-          {/* Subtle texture overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-[#173d24]/90 via-[#173d24] to-[#173d24] pointer-events-none" />
           <img
             src="/photo/contact-cta-woman-banner.jpg"
             alt=""
             aria-hidden="true"
             loading="eager"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover opacity-25 pointer-events-none"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_30%] lg:-scale-x-100 pointer-events-none hero-photo"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#173d24]/90 via-[#173d24]/60 to-[#173d24]/55 pointer-events-none" />
+          <div className="absolute inset-0 hero-shade pointer-events-none" />
           <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full bg-[#8DBD42]/8 blur-[120px] pointer-events-none" />
           <div className="absolute bottom-0 left-0 w-[300px] h-[300px] rounded-full bg-[#8DBD42]/5 blur-[100px] pointer-events-none" />
 

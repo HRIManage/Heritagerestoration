@@ -24,20 +24,12 @@ export default function ServiceHeader({
       <img
         src={heroImg}
         alt={title}
-        className="absolute inset-0 w-full h-full object-cover object-center brightness-[0.75]"
+        className="absolute inset-0 w-full h-full object-cover object-center hero-photo"
       />
       {/* Dark green gradient overlay */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "linear-gradient(to right, rgba(23,61,36,0.92) 0%, rgba(23,61,36,0.88) 40%, rgba(23,61,36,0.6) 62%, rgba(23,61,36,0.15) 100%)",
-        }}
-      />
+      <div className="absolute inset-0 hero-shade" />
       {/* Bottom vignette */}
-      <div className="absolute inset-0 bg-[#173d24]/70 lg:hidden" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#173d24]/40 via-transparent to-transparent" />
-
+  
       <div className="relative z-10 grid lg:grid-cols-12 min-h-[380px] md:min-h-[480px] lg:min-h-[calc(100svh-232px)]">
         <div className="lg:col-span-7 flex flex-col justify-center px-6 py-10 md:py-16 max-w-[720px] mx-auto lg:mx-0 lg:pl-16">
           {/* Breadcrumb */}

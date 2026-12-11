@@ -201,16 +201,16 @@ export function StatsBand() {
   return (
     <div className="relative bg-[#173d24] text-white overflow-hidden">
       <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#8DBD42]/15 blur-3xl pointer-events-none" />
-      <div className="relative mx-auto max-w-[1200px] 2xl:max-w-[1400px] px-6 py-6 md:py-7 grid grid-cols-2 lg:grid-cols-4 gap-y-5">
+      <div className="relative mx-auto max-w-[1200px] 2xl:max-w-[1400px] px-6 py-6 md:py-7 grid grid-cols-1 sm:grid-cols-3 gap-y-5">
         {COMMERCIAL_STATS.map((s, idx) => (
           <div
             key={s.label}
-            className={`px-2 md:px-6 ${idx % 2 === 1 ? "border-l border-white/15" : ""} ${idx === 2 ? "lg:border-l lg:border-white/15" : ""}`}
+            className={`px-2 md:px-6 ${idx > 0 ? "sm:border-l sm:border-white/15" : ""}`}
           >
             <p className="text-3xl md:text-4xl font-bold font-serif text-[#a9d468] leading-none">
               {s.value}
             </p>
-            <p className="mt-1.5 text-[12px] uppercase tracking-[0.18em] font-bold text-white/75">
+            <p className="mt-1.5 text-[12px] uppercase tracking-[0.18em] font-bold text-white/80">
               {s.label}
             </p>
           </div>

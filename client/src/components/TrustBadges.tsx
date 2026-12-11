@@ -35,7 +35,8 @@ export const TRUST_BADGES = [
 ];
 
 /** Four badges in one bordered bar: a row on desktop, 2×2 on tablets, stacked on phones. */
-export default function TrustBadges({ className = "" }: { className?: string }) {
+/** compact: a slimmer bar (icon beside the text, smaller icons) for the homepage. */
+export default function TrustBadges({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   return (
     <div
       className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 w-full bg-white border border-[#3F4143]/10 shadow-[0_10px_30px_rgba(0,0,0,0.05)] ${className}`}
@@ -43,7 +44,7 @@ export default function TrustBadges({ className = "" }: { className?: string }) 
       {TRUST_BADGES.map((badge, i) => (
         <div
           key={badge.alt}
-          className="flex sm:flex-col items-center gap-5 sm:gap-4 px-6 py-6 sm:py-8 text-left sm:text-center border-[#3F4143]/10 border-b last:border-b-0 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(n+3)]:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0"
+          className={`flex items-center ${compact ? "gap-4 px-5 py-4 lg:py-5" : "sm:flex-col gap-5 sm:gap-4 px-6 py-6 sm:py-8 sm:text-center"} text-left border-[#3F4143]/10 border-b last:border-b-0 sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(n+3)]:border-b-0 lg:border-b-0 lg:border-r lg:last:border-r-0`}
         >
           <motion.img
             src={badge.src}
@@ -55,13 +56,13 @@ export default function TrustBadges({ className = "" }: { className?: string }) 
             viewport={{ once: true, amount: 0.6 }}
             transition={{ duration: 0.9, delay: i * 0.16, ease: [0.16, 1, 0.3, 1] }}
             whileHover={{ scale: 1.04, y: -3 }}
-            className="h-20 w-20 sm:h-28 sm:w-28 md:h-32 md:w-32 shrink-0 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.18)]"
+            className={`${compact ? "h-14 w-14 md:h-16 md:w-16" : "h-20 w-20 sm:h-28 sm:w-28 md:h-32 md:w-32"} shrink-0 object-contain drop-shadow-[0_4px_12px_rgba(0,0,0,0.18)]`}
           />
           <div>
-            <p className="font-extrabold text-[#2F3335] text-[15px] md:text-[16px] leading-snug" style={bodyStyle}>
+            <p className={`font-extrabold text-[#2F3335] ${compact ? "text-[14px] md:text-[15px]" : "text-[15px] md:text-[16px]"} leading-snug`} style={bodyStyle}>
               {badge.title}
             </p>
-            <p className="mt-1.5 text-[14px] text-[#3F4143]/80 leading-snug" style={bodyStyle}>
+            <p className={`${compact ? "mt-1 text-[13px]" : "mt-1.5 text-[14px]"} text-[#3F4143]/80 leading-snug`} style={bodyStyle}>
               {badge.text}
             </p>
           </div>

@@ -134,18 +134,11 @@ export default function Commercial() {
           <img
             src="/photo/who-we-are.jpg"
             alt="Heritage Restoration crew boarding up a commercial storefront"
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-center hero-photo"
             fetchPriority="high"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(100deg, rgba(23,61,36,0.94) 0%, rgba(23,61,36,0.86) 55%, rgba(23,61,36,0.5) 80%, rgba(23,61,36,0.2) 100%)",
-            }}
-          />
-          <div className="absolute inset-0 bg-[#173d24]/70 lg:hidden" />
-          <div className="relative z-10 mx-auto max-w-[1200px] 2xl:max-w-[1400px] px-6 lg:px-14 min-[1340px]:px-6 py-14 md:py-20 lg:py-24 min-h-[460px] md:min-h-[540px] short:py-8 lg:min-h-[calc(100svh-132px)] flex items-center">
+          <div className="absolute inset-0 hero-shade hero-shade--wide" />
+                    <div className="relative z-10 mx-auto max-w-[1200px] 2xl:max-w-[1400px] px-6 lg:px-14 min-[1340px]:px-6 py-14 md:py-20 lg:py-24 min-h-[460px] md:min-h-[540px] short:py-8 lg:min-h-[calc(100svh-132px)] flex items-center">
             <FadeIn className="max-w-[760px] xl:max-w-[1020px] space-y-6 short:space-y-4" direction="up" triggerImmediately>
               <span className="text-[#8DBD42] uppercase tracking-[0.22em] text-xs font-black flex items-center gap-2">
                 <span className="w-6 h-[2px] bg-[#8DBD42]" /> For owners,

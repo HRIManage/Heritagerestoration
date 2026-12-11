@@ -1,283 +1,216 @@
-import { useState, useRef, useEffect } from "react";
+import type { ReactNode } from "react";
 import { useParams, Link } from "wouter";
-import { useInView, animate } from "framer-motion";
 import {
   Flame,
   Droplets,
   CloudLightning,
   Boxes,
+  Building2,
   Phone,
   MapPin,
-  Clock,
-  ShieldCheck,
-  BadgeCheck,
-  CheckCircle,
   ArrowRight,
-  ChevronDown,
+  ArrowUpRight,
+  Plus,
   PhoneCall,
-  ClipboardList,
   Hammer,
   FileCheck,
-  ChevronsLeftRight,
 } from "lucide-react";
 import Layout from "@/components/layout/Layout";
 import SEOHead from "@/components/SEOHead";
-import Container from "@/components/ui/Container";
 import FadeIn from "@/components/ui/FadeIn";
+import PageCTA from "@/components/PageCTA";
+import TrustBadges from "@/components/TrustBadges";
 import {
   getLocationBySlug,
-  NORTH_OFFICE,
-  SOUTH_OFFICE,
+  getOffice,
+  pickVariant,
   LOCATIONS,
+  DISPATCH_PHONE,
+  DISPATCH_TEL,
   type CityLocation,
+  type Office,
 } from "@/data/locations";
-import { BASE_URL, buildLocationSchema, getLocalFaqs } from "@/seo";
-import { TRUST_BADGES } from "@/components/TrustBadges";
+import { BASE_URL, buildLocationSchema, getLocalFaqs, officeLabel } from "@/seo";
 
-const HERO_IMAGE  = "/photo/hero-new.jpg";
-const TRUCK_PHOTO = "/photo/hero-truck.jpg";
-const BEFORE_IMG  = "/photo/Monnett Fire Before.jpg";
-const AFTER_IMG   = "/photo/Monnett Fire After.jpg";
+const HERO_IMAGE = "/photo/hero-crew-tarp.jpg";
+const CTA_IMAGE = "/photo/hero-new.jpg";
 
-const getLocalServices = (city: CityLocation) => [
-  {
-    icon: <Flame size={24} />,
-    title: "Fire & Smoke Restoration",
-    desc: `Soot removal, odor neutralization, and structural repair in ${city.name} after fire damage. We document everything for your insurance claim.`,
-    href: "/services/fire-restoration",
-    cta: "About fire restoration",
-  },
-  {
-    icon: <Droplets size={24} />,
-    title: "Water Damage Restoration",
-    desc: `Emergency water extraction, structural drying, and mold prevention for ${city.name} homes and businesses using IICRC-certified methods.`,
-    href: "/services/water-restoration",
-    cta: "About water restoration",
-  },
-  {
-    icon: <CloudLightning size={24} />,
-    title: "Storm Damage Recovery",
-    desc: `Emergency roof tarping, tree and debris removal, and complete structural reconstruction after Pacific Northwest storms impact ${city.name}.`,
-    href: "/services/storm-recovery",
-    cta: "About storm recovery",
-  },
-  {
-    icon: <Boxes size={24} />,
-    title: "Contents Pack-Out & Storage",
-    desc: `Professional inventory, cleaning, and climate-controlled storage of your ${city.name} belongings during structural reconstruction.`,
-    href: "/services/contents-services",
-    cta: "About contents services",
-  },
-];
+/** Body copy never runs wider than ~70 characters, whatever the screen. */
+const PROSE = "max-w-[70ch]";
 
-const getLocalReviews = (city: CityLocation) => {
-  const neighborhood1 = city.neighborhoods[0] || `${city.name} Area`;
-  const neighborhood2 = city.neighborhoods[1] || `${city.name} Resident`;
-  return [
-    {
-      name: "D. Butler",
-      location: `${neighborhood1} Resident`,
-      stars: 5,
-      text: `Heritage was at our door in ${city.name} in under 45 minutes. They handled the insurance adjuster directly and we only paid our deductible.`,
-    },
-    {
-      name: "Linda H.",
-      location: `${neighborhood2} Fire Recovery`,
-      stars: 5,
-      text: `After our kitchen fire in the ${city.name} area, I didn't know who to call. Heritage took care of everything — from board-up to final paint. Highly recommend.`,
-    },
-    {
-      name: "Skip & Alpha Beard",
-      location: `${city.name}, WA`,
-      stars: 5,
-      text: `Incredible attention to detail on our ${city.name} property restoration. The before and after was unbelievable — better than it looked before the damage.`,
-    },
-  ];
+/**
+ * Per-city wording. Every option states the same facts in different words;
+ * pickVariant() rotates them so neighbouring city pages don't read alike.
+ * The city's own data (blurb, landmark, neighborhoods, ZIPs, nearby towns,
+ * office) is what makes each page genuinely unique.
+ */
+const getCopy = (city: CityLocation, office: Office) => {
+  let n = 0;
+  const v = <T,>(o: [T, T, T]) => pickVariant(city.slug, o, `${n++}`);
+  const o = officeLabel(office);
+  return {
+    heroAnswer: v([
+      `Heritage Restoration provides 24/7 fire, water and storm damage restoration in ${city.name}, WA, from our ${o} — call ${DISPATCH_PHONE} any time, day or night.`,
+      `Heritage Restoration's ${o} provides 24/7 fire, water and storm damage restoration for ${city.name}, WA — call ${DISPATCH_PHONE}, answered day and night.`,
+      `For fire, water or storm damage in ${city.name}, WA, Heritage Restoration provides 24/7 restoration from our ${o} — call ${DISPATCH_PHONE}.`,
+    ]),
+    factsTitle: v([
+      `Heritage Restoration in ${city.name}`,
+      `${city.name} Service at a Glance`,
+      `Quick Facts for ${city.name} Property Owners`,
+    ]),
+    servicesTitle: v([
+      `Restoration Services in ${city.name}`,
+      `What We Restore in ${city.name}`,
+      `${city.name} Damage Restoration Services`,
+    ]),
+    servicesIntro: v([
+      `Every service below is available to homes and businesses in ${city.name} and across ${city.county}.`,
+      `Our ${office.town} crews bring these services to ${city.name} properties, from emergency work through the rebuild.`,
+      `Whatever the damage at your ${city.name} property, these are the services we provide there.`,
+    ]),
+    localLabel: v([`Local to ${city.name}`, `${city.county}`, `Around ${city.name}`]),
+    localTitle: v([
+      `Restoration in ${city.name}, ${city.county}`,
+      `Serving ${city.name} and Its Neighborhoods`,
+      `Our Work Around ${city.name}`,
+    ]),
+    localLine: v([
+      `Our crews work near ${city.landmark}, and Heritage is ${city.distance}.`,
+      `We know the area around ${city.landmark} — Heritage is ${city.distance}.`,
+      `From ${city.landmark} to ${city.neighborhoods[0] ?? `every part of ${city.name}`}, Heritage is ${city.distance}.`,
+    ]),
+    processTitle: v([
+      "What Happens When You Call Us",
+      `How a ${city.name} Restoration Works`,
+      "From First Call to Finished Repair",
+    ]),
+    faqTitle: v([
+      `${city.name} Restoration FAQs`,
+      `Questions From ${city.name} Property Owners`,
+      `${city.name} Restoration: Common Questions`,
+    ]),
+    nearbyTitle: v([
+      `Also Serving Near ${city.name}`,
+      "Nearby Communities We Serve",
+      `Areas Around ${city.name}`,
+    ]),
+    nearbyIntro: v([
+      `Near ${city.name}, we also serve ${city.nearby.join(", ")}.`,
+      `Our ${office.town} office also covers ${city.nearby.join(", ")}.`,
+      `Neighbouring ${city.name}, we serve ${city.nearby.join(", ")} and the rest of ${city.county}.`,
+    ]),
+    cta: v([
+      { kicker: `Damage in ${city.name}?`, title: "We're Ready Around the Clock." },
+      { kicker: `Need help in ${city.name} now?`, title: "Call Us Day or Night." },
+      { kicker: `${city.name} emergency?`, title: "Our Crews Are on Standby." },
+    ]),
+    services: [
+      {
+        icon: <Flame size={22} />,
+        title: "Fire & Smoke Restoration",
+        desc: v([
+          `Soot removal, odor neutralization, and structural repair in ${city.name} after fire damage. We document everything for your insurance claim.`,
+          `Smoke odor removal, soot cleanup and full rebuild for fire-damaged ${city.name} homes and businesses, documented for your insurance claim.`,
+          `After a fire in ${city.name}, we remove soot and smoke odor, repair the structure and document everything for your insurer.`,
+        ]),
+        href: "/services/fire-restoration",
+        cta: "Fire restoration",
+      },
+      {
+        icon: <Droplets size={22} />,
+        title: "Water Damage Restoration",
+        desc: v([
+          `Emergency water extraction, structural drying, and mold prevention for ${city.name} homes and businesses using IICRC-certified methods.`,
+          `Water extraction, structural drying and mold prevention for ${city.name} properties, using IICRC-certified methods.`,
+          `We extract water, dry the structure and help prevent mold at ${city.name} homes and businesses, using IICRC-certified methods.`,
+        ]),
+        href: "/services/water-restoration",
+        cta: "Water restoration",
+      },
+      {
+        icon: <CloudLightning size={22} />,
+        title: "Storm Damage Recovery",
+        desc: v([
+          `Emergency roof tarping, tree and debris removal, and complete structural reconstruction after Pacific Northwest storms impact ${city.name}.`,
+          `Roof tarping, debris removal and structural repair for ${city.name} properties hit by Pacific Northwest storms.`,
+          `When a storm hits ${city.name}, we tarp roofs, clear trees and debris, and rebuild what was damaged.`,
+        ]),
+        href: "/services/storm-recovery",
+        cta: "Storm recovery",
+      },
+      {
+        icon: <Boxes size={22} />,
+        title: "Contents Pack-Out & Storage",
+        desc: v([
+          `Professional inventory, cleaning, and climate-controlled storage of your ${city.name} belongings during structural reconstruction.`,
+          `We inventory, clean and store your belongings in climate-controlled storage while your ${city.name} property is rebuilt.`,
+          `Your belongings are inventoried, cleaned and kept in climate-controlled storage during repairs to your ${city.name} property.`,
+        ]),
+        href: "/services/contents-services",
+        cta: "Contents services",
+      },
+      {
+        icon: <Building2 size={22} />,
+        title: "Commercial Restoration",
+        desc: v([
+          `Fire, water and storm restoration and rebuild for apartments, HOAs, medical, hotels and schools in ${city.name}. One crew, one contract.`,
+          `Restoration and rebuild for ${city.name} apartments, HOAs, offices, medical buildings, hotels and schools — one crew, one contract.`,
+          `For ${city.name} businesses and multi-unit properties: fire, water and storm restoration and rebuild with one crew and one contract.`,
+        ]),
+        href: "/commercial",
+        cta: "Commercial restoration",
+      },
+    ],
+  };
 };
 
+/** Short 3-step summary (existing approved wording); the full steps live on the fire page. */
 const getLocalProcess = (city: CityLocation) => [
   {
-    num: "01",
     icon: <PhoneCall size={20} />,
     title: "You Call, We Answer",
     desc: `Our emergency line is staffed 24/7 by real local dispatchers. A certified crew heads to your property in ${city.name} within minutes.`,
   },
   {
-    num: "02",
-    icon: <ClipboardList size={20} />,
-    title: "On-Site Assessment",
-    desc: `Within 60 minutes of your call, our technician documents all damage at your ${city.name} property with 3D DocuSketch imaging for your adjuster.`,
-  },
-  {
-    num: "03",
     icon: <Hammer size={20} />,
     title: "Certified Restoration",
     desc: `IICRC-certified crews perform full mitigation and rebuild in ${city.name} — extraction, drying, soot removal, and reconstruction to code.`,
   },
   {
-    num: "04",
     icon: <FileCheck size={20} />,
     title: "Insurance Handled",
     desc: `We prepare Xactimate estimates for ${city.county} claims, coordinate with your adjuster, and bill your carrier directly.`,
   },
 ];
 
-function BeforeAfterSlider({
-  beforeSrc,
-  afterSrc,
-  beforeAlt = "Before restoration",
-  afterAlt = "After restoration",
-}: {
-  beforeSrc: string;
-  afterSrc: string;
-  beforeAlt?: string;
-  afterAlt?: string;
-}) {
-  const [pct, setPct] = useState(48);
-  const ref = useRef<HTMLDivElement>(null);
-
-  const update = (clientX: number) => {
-    if (!ref.current) return;
-    const rect = ref.current.getBoundingClientRect();
-    setPct(Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100)));
-  };
-
+/** One row of the quick-facts list. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div
-      ref={ref}
-      className="absolute inset-0 select-none cursor-col-resize"
-      onMouseMove={e => update(e.clientX)}
-      onTouchMove={e => update(e.touches[0].clientX)}
-    >
-      {/* After — base layer */}
-      <img src={afterSrc} alt={afterAlt} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
-      {/* Before — clipped left */}
-      <div className="absolute top-0 left-0 h-full overflow-hidden" style={{ width: `${pct}%` }}>
-        <img
-          src={beforeSrc}
-          alt={beforeAlt}
-          loading="lazy"
-          decoding="async"
-          className="absolute top-0 left-0 h-full object-cover"
-          style={{ width: ref.current ? `${ref.current.clientWidth}px` : "100%" }}
-        />
-      </div>
-      {/* Divider line + handle */}
-      <div
-        className="absolute top-0 bottom-0 w-[3px] bg-gradient-to-b from-[#8DBD42]/40 via-[#8DBD42] to-[#8DBD42]/40 shadow-[0_0_8px_rgba(141,189,66,0.6)]"
-        style={{ left: `${pct}%`, transform: "translateX(-50%)" }}
-      >
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white border-2 border-[#8DBD42] text-[#8DBD42] flex items-center justify-center shadow-[0_8px_24px_rgba(23,61,36,0.15),0_0_15px_rgba(141,189,66,0.35)]">
-          <ChevronsLeftRight size={20} />
-        </div>
-      </div>
-      {/* Labels */}
-      <span className="absolute top-5 left-5 z-10 rounded-full bg-[#292b2d]/85 backdrop-blur-sm text-white px-5 py-2 uppercase tracking-[0.2em] text-xs font-black pointer-events-none">
-        Before
-      </span>
-      <span className="absolute top-5 right-5 z-10 rounded-full bg-[#8DBD42]/95 text-white px-5 py-2 uppercase tracking-[0.2em] text-xs font-black pointer-events-none">
-        After
-      </span>
+    <div className="grid grid-cols-1 gap-1 border-b border-[#E6E1D7] py-4 last:border-b-0 sm:grid-cols-[170px_1fr] sm:gap-6">
+      <dt className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#44781a]">{label}</dt>
+      <dd className="text-[16px] leading-relaxed text-[#2F3335]">{children}</dd>
     </div>
   );
 }
 
-function StatCounter({
-  value,
-  suffix,
-}: {
-  value: number;
-  suffix: string;
-  label: string;
-}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref as React.RefObject<Element>, {
-    once: true,
-    margin: "-50px",
-  });
-
-  useEffect(() => {
-    if (!inView || !ref.current) return;
-    const ctrl = animate(0, value, {
-      duration: 1.8,
-      ease: [0.21, 1, 0.36, 1],
-      onUpdate(latest) {
-        if (ref.current)
-          ref.current.textContent =
-            Math.round(latest).toLocaleString() + suffix;
-      },
-    });
-    return () => ctrl.stop();
-  }, [inView, value, suffix]);
-
-  return (
-    <span ref={ref} className="tabular-nums">
-      0{suffix}
-    </span>
-  );
-}
-
-function FaqItem({ question, answer }: { question: string; answer: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="border-b border-[#E6E1D7] last:border-b-0">
-      <button
-        className="w-full flex items-center justify-between gap-4 py-5 text-left group"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-      >
-        <span className="font-bold text-[#3F4143] text-[15px] leading-snug font-serif group-hover:text-[#44781a] transition-colors">
-          {question}
-        </span>
-        <ChevronDown
-          size={17}
-          className={`text-[#8DBD42] flex-shrink-0 transition-transform duration-300 ${
- open ? "rotate-180" : ""
- }`}
-        />
-      </button>
-      <div
-        className={`overflow-hidden transition-all duration-300 ease-in-out ${
- open ? "max-h-[300px] opacity-100 pb-5" : "max-h-0 opacity-0"
- }`}
-      >
-        <p className="text-[#3F4143]/70 text-[15px] leading-relaxed font-sans">
-          {answer}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-type LocationPageData = CityLocation & {
-  faqItems?: { question: string; answer: string }[];
-  seo?: {
-    title?: string;
-    description?: string;
-    keywords?: string[];
-    noIndex?: boolean;
-    heroImageAlt?: string;
-    ogImage?: string;
-  };
-};
+const H2 = "mt-4 font-serif text-[30px] font-bold leading-[1.1] text-[#1f2a24] md:text-[42px]";
 
 export default function LocationPage() {
   const params = useParams();
-  const city = getLocationBySlug(params.slug) as LocationPageData;
+  const city = getLocationBySlug(params.slug);
 
   if (!city) {
     return (
       <Layout>
-        <div className="min-h-screen bg-brand-linen pt-[160px] pb-24 text-center px-6">
-          <h1 className="text-3xl font-bold text-[#3F4143] font-serif mb-4">
-            Service area not found
-          </h1>
-          <p className="text-[#3F4143]/70 mb-8">
+        <div className="min-h-screen bg-brand-linen px-6 pb-24 pt-[160px] text-center">
+          <h1 className="mb-4 font-serif text-3xl font-bold text-[#3F4143]">Service area not found</h1>
+          <p className="mb-8 text-[#3F4143]/80">
             We couldn't find that location. Explore all the communities we serve.
           </p>
           <Link
             href="/service-areas"
-            className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] text-[#173d24] px-6 py-3 font-bold"
+            className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] px-6 py-3 font-bold text-[#173d24]"
           >
             View Service Areas <ArrowRight size={16} />
           </Link>
@@ -286,33 +219,19 @@ export default function LocationPage() {
     );
   }
 
-  const office = city.office === "North" ? NORTH_OFFICE : SOUTH_OFFICE;
+  const office = getOffice(city);
+  const isSouth = office.key === "South";
+  const copy = getCopy(city, office);
   const canonical = `${BASE_URL}/service-area/${city.slug}`;
-  const pageTitle =
-    city.seo?.title ||
-    `${city.full} Fire, Water & Storm Restoration | Heritage`;
-  const metaDescription =
-    city.seo?.description ||
-    `24/7 fire, water & storm damage restoration in ${city.full}. IICRC certified, direct insurance billing across ${city.county}. Call (360) 456-1886.`;
-  const schema = buildLocationSchema(city);
-  const localFaqs =
-    city.faqItems && city.faqItems.length > 0
-      ? city.faqItems
-      : getLocalFaqs(city);
-  const keywords =
-    city.seo?.keywords && city.seo.keywords.length > 0
-      ? city.seo.keywords
-      : [
-          `fire damage restoration ${city.name} WA`,
-          `water damage restoration ${city.name}`,
-          `storm damage repair ${city.name}`,
-          `mold remediation ${city.name}`,
-          `${city.county} restoration company`,
-        ];
+  const pageTitle = `${city.full} Fire, Water & Storm Restoration | Heritage Restoration`;
+  const metaDescription = `24/7 fire, water & storm damage restoration in ${city.full} (${city.county}), served by our ${officeLabel(office)}. Direct insurance billing. Call ${DISPATCH_PHONE}.`;
+  const faqs = getLocalFaqs(city, office);
+  const schema = buildLocationSchema(city, office);
 
-  const nearbyCityLinks = LOCATIONS.filter(
-    l => l.slug !== city.slug && city.nearby.some(n => l.name === n)
-  ).slice(0, 4);
+  // Hub and spoke: neighbouring cities that have their own page, then back to /service-areas.
+  const nearbyPages = city.nearby
+    .map(n => LOCATIONS.find(l => l.name === n && l.slug !== city.slug))
+    .filter((l): l is CityLocation => Boolean(l));
 
   return (
     <Layout>
@@ -320,10 +239,14 @@ export default function LocationPage() {
         title={pageTitle}
         description={metaDescription}
         canonical={canonical}
-        image={city.seo?.ogImage || "/photo/og-default.jpg"}
-        imageAlt={city.seo?.heroImageAlt || `Property damage restoration in ${city.full}`}
-        keywords={keywords}
-        noIndex={city.seo?.noIndex}
+        image="/photo/og-default.jpg"
+        imageAlt={`Heritage Restoration crew serving ${city.full}`}
+        keywords={[
+          `fire damage restoration ${city.name} WA`,
+          `water damage restoration ${city.name}`,
+          `storm damage repair ${city.name}`,
+          `${city.county} restoration company`,
+        ]}
         geo={{
           region: "US-WA",
           placename: city.full,
@@ -333,607 +256,276 @@ export default function LocationPage() {
         schemas={[schema]}
       />
 
-      <div className="min-h-screen bg-brand-linen pt-[120px] sm:pt-[116px] lg:pt-[132px]">
-
-        {/* ── Hero — with trust strip anchored at bottom ── */}
-        <section className="relative overflow-hidden bg-white lg:min-h-[calc(100svh-132px)] lg:flex lg:flex-col">
+      <div className="bg-white pt-[120px] sm:pt-[116px] lg:pt-[132px]">
+        {/* 1 ── Hero ── */}
+        <section className="relative overflow-hidden text-white min-h-[440px] md:min-h-[520px] lg:min-h-[calc(100svh-232px)]">
           <img
             src={HERO_IMAGE}
-            alt={`Property damage restoration in ${city.full}`}
+            alt={`Heritage Restoration crew tarping a damaged roof, serving ${city.name}, WA`}
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
+            className="hero-photo absolute inset-0 h-full w-full object-cover object-center"
           />
-          {/* Strong white on left fading to transparent — text stays readable */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, rgba(255,255,255,1) 0%, rgba(255,255,255,0.97) 28%, rgba(255,255,255,0.62) 50%, rgba(255,255,255,0.12) 70%, transparent 100%)",
-            }}
-          />
-          {/* Subtle right-edge darkening */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to left, rgba(23,61,36,0.30) 0%, transparent 32%)",
-            }}
-          />
-          {/* Mobile: extra white so text is readable on small screens */}
-          <div className="absolute inset-0 bg-white/60 lg:hidden pointer-events-none" />
+          <div className="hero-shade absolute inset-0" />
 
-          <div className="relative z-10 min-h-[400px] md:min-h-[460px] short:min-h-0 lg:flex-1 flex items-center w-full">
-            <div className="px-6 pt-11 pb-8 md:pt-8 md:pb-8 lg:pl-[192px] lg:pt-8 lg:pb-8 short:py-10 max-w-[880px]">
-              <FadeIn className="space-y-6 short:space-y-4" direction="up">
-                <span className="text-[#8DBD42] uppercase tracking-[0.24em] text-[12px] font-black flex items-center gap-2.5">
-                  <span className="w-8 h-[2px] bg-[#8DBD42]" />
-                  {city.county} &middot; 24/7 Emergency Response
-                </span>
-                <h1 className="text-[31px] md:text-[50px] lg:text-[56px] midh:text-[48px] short:text-[42px] font-bold leading-[1.1] font-serif text-[#2a2c2e]">
-                  Fire, Water &amp; Storm<br className="hidden sm:block" /> Damage Restoration<br className="hidden sm:block" /> in {city.name}, WA
-                </h1>
-                <p className="text-base md:text-[17px] text-[#3F4143]/75 leading-relaxed max-w-xl font-sans">
-                  {city.blurb}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <a
-                    href="tel:+13604561886"
-                    className="btn-3d inline-flex items-center justify-center gap-2 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 font-bold text-base transition-all duration-200 shadow-[0_10px_24px_rgba(23,61,36,0.10)] hover:shadow-[0_8px_28px_rgba(141,189,66,0.4)] hover:scale-[1.02]"
-                  >
-                    <Phone size={18} /> Call (360) 456-1886
+          <div className="relative z-10 mx-auto flex min-h-[440px] w-full max-w-[1200px] items-center px-6 py-12 md:min-h-[520px] md:py-16 lg:min-h-[calc(100svh-232px)]">
+            <FadeIn direction="up" className="max-w-[720px]">
+              <nav aria-label="Breadcrumb" className="mb-6 text-[14px] text-white/80">
+                <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <li><Link href="/" className="text-[#a9d468] hover:underline">Home</Link></li>
+                  <li aria-hidden="true">/</li>
+                  <li><Link href="/service-areas" className="text-[#a9d468] hover:underline">Service Areas</Link></li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page">{city.name}</li>
+                </ol>
+              </nav>
+              <p className="flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.22em] text-[#a9d468]">
+                <span className="h-px w-8 bg-[#8DBD42]" />
+                {city.county} · 24/7 Emergency Service
+              </p>
+              <h1 className="mt-5 font-serif text-[34px] font-bold leading-[1.08] sm:text-[44px] lg:text-[58px]">
+                Fire, Water &amp; Storm Damage Restoration in {city.name}, WA
+              </h1>
+              <p className={`mt-6 ${PROSE} text-[16px] leading-relaxed text-white/90 md:text-[18px]`}>
+                {copy.heroAnswer}
+              </p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a
+                  href={`tel:${DISPATCH_TEL}`}
+                  className="btn-3d inline-flex items-center justify-center gap-2.5 bg-[#8DBD42] px-7 py-4 text-[15px] font-bold text-[#173d24] transition-colors hover:bg-[#97cf4f]"
+                >
+                  <Phone size={17} /> Call 24/7: {DISPATCH_PHONE}
+                </a>
+                <Link
+                  href="/contact"
+                  className="btn-3d inline-flex items-center justify-center gap-2 border border-white/40 bg-white/10 px-7 py-4 text-[15px] font-bold text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white/15"
+                >
+                  Free Damage Assessment <ArrowRight size={16} />
+                </Link>
+              </div>
+            </FadeIn>
+          </div>
+        </section>
+
+        {/* 2 ── Quick facts (plain text so it can be quoted) ── */}
+        <section className="bg-white py-16 md:py-20">
+          <div className="mx-auto max-w-[960px] px-6">
+            <FadeIn direction="up">
+              <span className="overline-label">Quick Facts</span>
+              <h2 className={H2}>{copy.factsTitle}</h2>
+            </FadeIn>
+            <FadeIn direction="up" delay={0.08} className="card-3d mt-8 bg-[#F7F5F0] px-6 py-2 md:px-8">
+              <dl>
+                <Fact label="Serving office">
+                  {office.label} ({office.town}) · {office.street}, {office.city} ·{" "}
+                  <a href={`tel:${office.tel}`} className="font-bold text-[#173d24] hover:text-[#44781a]">
+                    {office.phone}
                   </a>
-                  <Link
-                    href="/contact"
-                    className="btn-3d inline-flex items-center justify-center gap-2 border-2 border-[#3F4143]/20 text-[#3F4143] bg-white/70 px-7 py-4 font-bold text-base hover:border-[#8DBD42] hover:text-[#44781a] transition-colors"
+                </Fact>
+                <Fact label="24/7 dispatch">
+                  <a href={`tel:${DISPATCH_TEL}`} className="font-bold text-[#173d24] hover:text-[#44781a]">
+                    {DISPATCH_PHONE}
+                  </a>
+                  , answered 24 hours a day, 7 days a week
+                </Fact>
+                <Fact label="Services">
+                  Fire &amp; smoke restoration, water damage restoration, storm damage recovery, contents
+                  pack-out &amp; storage, and commercial restoration
+                </Fact>
+                <Fact label="Insurance">Direct insurance billing — we work with your adjuster</Fact>
+                <Fact label="Licensing">Licensed &amp; bonded in WA</Fact>
+                <Fact label="Ownership">Locally owned &amp; operated since 2004</Fact>
+                <Fact label="Warranty">5-year warranty on workmanship</Fact>
+              </dl>
+            </FadeIn>
+          </div>
+        </section>
+
+        {/* 3 ── Services ── */}
+        <section className="bg-[#F7F5F0] py-16 md:py-24">
+          <div className="mx-auto max-w-[1200px] px-6">
+            <FadeIn direction="up" className="max-w-[760px]">
+              <span className="overline-label">What We Do</span>
+              <h2 className={H2}>{copy.servicesTitle}</h2>
+              <p className={`mt-4 ${PROSE} text-[16px] leading-relaxed text-[#3F4143]/80 md:text-[17px]`}>
+                {copy.servicesIntro}
+              </p>
+            </FadeIn>
+            <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-6">
+              {copy.services.map((s, i) => (
+                <li key={s.title} className={`flex ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "sm:col-span-2 lg:col-span-3" : ""}`}>
+                  <FadeIn delay={i * 0.06} direction="up" className="flex w-full">
+                    <Link href={s.href} className="card-3d group flex w-full flex-col bg-white p-7">
+                      <span className="grid h-11 w-11 place-items-center bg-[#8DBD42]/15 text-[#44781a] transition-colors duration-300 group-hover:bg-[#8DBD42] group-hover:text-[#173d24]">
+                        {s.icon}
+                      </span>
+                      <h3 className="mt-5 font-serif text-[19px] font-bold leading-snug text-[#1f2a24]">{s.title}</h3>
+                      <p className="mt-3 flex-1 text-[15px] leading-relaxed text-[#3F4143]/80">{s.desc}</p>
+                      <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#44781a] transition-all group-hover:gap-2.5">
+                        {s.cta} <ArrowRight size={14} />
+                      </span>
+                    </Link>
+                  </FadeIn>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 4 ── Local section: only real details from locations.ts ── */}
+        <section className="bg-white py-16 md:py-24">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-6 lg:grid-cols-12 lg:gap-16">
+            <FadeIn direction="up" className="lg:col-span-6">
+              <span className="overline-label">{copy.localLabel}</span>
+              <h2 className={H2}>{copy.localTitle}</h2>
+              <p className={`mt-6 ${PROSE} text-[16px] leading-relaxed text-[#3F4143]/80 md:text-[17px]`}>
+                {city.blurb}
+              </p>
+              <p className={`mt-4 ${PROSE} text-[16px] leading-relaxed text-[#3F4143]/80 md:text-[17px]`}>
+                {copy.localLine}
+              </p>
+            </FadeIn>
+            <FadeIn direction="up" delay={0.08} className="lg:col-span-6">
+              <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#44781a]">
+                {city.name} neighborhoods we serve
+              </h3>
+              <ul className="mt-4 flex flex-wrap gap-2.5">
+                {city.neighborhoods.map(n => (
+                  <li
+                    key={n}
+                    className="inline-flex items-center gap-2 border border-[#E6E1D7] bg-[#F7F5F0] px-4 py-2 text-[14px] font-semibold text-[#2F3335]"
                   >
-                    Free Damage Assessment <ArrowRight size={16} />
-                  </Link>
-                </div>
-              </FadeIn>
-            </div>
-          </div>
-
-          {/* Scrolling ticker strip */}
-          <div className="relative z-10 bg-[#173d24] py-5 overflow-hidden">
-            <style>{`
-              @keyframes heritage-ticker {
-                from { transform: translateX(0); }
-                to { transform: translateX(-50%); }
-              }
-              .heritage-ticker { animation: heritage-ticker 45s linear infinite; }
-            `}</style>
-            <div className="heritage-ticker flex whitespace-nowrap w-max">
-              {[...Array(2)].map((_, setIdx) => (
-                <div key={setIdx} className="flex">
-                  {[
-                    "Direct Insurance Billing",
-                    "Licensed & Bonded in WA",
-                    "22+ Years Serving Washington",
-                    "Locally Owned & Operated",
-                  ].map(item => (
-                    <span key={item} className="flex items-center">
-                      <span className="px-7 font-black text-[15px] uppercase tracking-[0.18em] text-[#d3ebaa]">
-                        {item}
-                      </span>
-                      <span className="text-[#8DBD42]/70 text-[12px]">✦</span>
-                    </span>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-
-
-          {/* Trust strip — badge images (hidden on short laptop screens so the hero fits;
-              the same badges appear again further down the page) */}
-          <div className="relative z-10 bg-white border-t border-gray-100 hidden md:block short:hidden">
-            <Container>
-              <div className="flex items-center justify-center gap-10 lg:gap-16 py-8 md:py-10 midh:py-4">
-                {TRUST_BADGES.map((badge, i) => (
-                  <FadeIn key={badge.title} delay={i * 0.1} direction="up">
-                    <div className="flex items-center justify-center">
-                      <img
-                        src={badge.src}
-                        alt={badge.alt}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-24 md:h-28 midh:h-20 w-auto object-contain drop-shadow-[0_4px_12px_rgba(23,61,36,0.2)]"
-                      />
-                    </div>
-                  </FadeIn>
+                    <MapPin size={13} className="text-[#44781a]" /> {n}
+                  </li>
                 ))}
-              </div>
-            </Container>
-          </div>
-        </section>
-
-        {/* ── Reviews strip ── */}
-        <div className="bg-white border-b border-gray-100 py-14 md:py-16">
-          <Container>
-            <FadeIn direction="up" className="flex flex-col sm:flex-row items-center justify-center gap-2 mb-8 text-center">
-              <div className="flex items-center gap-1">
-                {[...Array(5)].map((_, i) => (
-                  <svg key={i} className="w-5 h-5 fill-[#F5A623]" viewBox="0 0 20 20">
-                    <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
-                  </svg>
-                ))}
-                <span className="font-black text-[#3F4143] text-lg ml-2">4.9</span>
-              </div>
-              <span className="text-[#3F4143]/80 text-sm font-sans sm:ml-2">Based on 80+ verified Google reviews</span>
-            </FadeIn>
-            <div className="grid md:grid-cols-3 gap-5">
-              {getLocalReviews(city).map((r, i) => (
-                <FadeIn key={r.name} delay={i * 0.1} direction="up">
-                  <div className="bg-brand-linen rounded-none p-6 flex flex-col h-full">
-                    <div className="flex gap-0.5 mb-3">
-                      {[...Array(r.stars)].map((_, j) => (
-                        <svg key={j} className="w-4 h-4 fill-[#F5A623]" viewBox="0 0 20 20">
-                          <path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/>
-                        </svg>
-                      ))}
-                    </div>
-                    <p className="text-[#3F4143]/80 text-[14px] leading-relaxed font-sans mb-4 flex-1 italic">"{r.text}"</p>
-                    <div>
-                      <p className="font-bold text-[#3F4143] text-sm">{r.name}</p>
-                      <p className="text-[#3F4143]/80 text-xs font-sans">{r.location}</p>
-                    </div>
-                  </div>
-                </FadeIn>
-              ))}
-            </div>
-          </Container>
-        </div>
-
-        {/* ── Intro + full-bleed truck photo ── */}
-        <section className="bg-[#E8F5E0] overflow-hidden">
-          <div className="lg:grid lg:grid-cols-2">
-
-            {/* Text side */}
-            <FadeIn direction="up" className="py-16 md:py-24 px-6 md:px-14 lg:px-16 xl:px-20 max-w-[660px] md:max-w-none flex flex-col justify-center">
-              <span className="overline-label">Local Restoration</span>
-              <h2 className="text-3xl md:text-[42px] font-bold text-[#3F4143] mt-2 mb-5 font-serif leading-tight">
-                Your Trusted Restoration Company in {city.name}
-              </h2>
-              <p className="text-[#3F4143]/80 leading-relaxed font-sans mb-4 text-[15px]">
-                When fire, water, or storm damage strikes a home or business in{" "}
-                {city.name}, every minute counts. Heritage Restoration is{" "}
-                {city.distance}, so our IICRC-certified crews reach {city.full} fast —
-                securing your property, stopping further damage, and starting
-                recovery the same day.
-              </p>
-              <p className="text-[#3F4143]/80 leading-relaxed font-sans mb-8 text-[15px]">
-                We've served {city.county} property owners since 2004, working near{" "}
-                {city.landmark} and throughout {city.nearby.slice(0, 3).join(", ")}.
-                As a locally owned contractor, we advocate for you — not the
-                insurance company — and handle your claim from first call to
-                final walk-through.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="tel:+13604561886"
-                  className="btn-3d inline-flex items-center justify-center gap-2 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-6 py-3.5 font-bold text-sm transition-colors"
-                >
-                  <Phone size={16} /> Call (360) 456-1886
-                </a>
-                <Link
-                  href="/contact"
-                  className="btn-3d inline-flex items-center justify-center gap-2 border-2 border-[#E6E1D7] text-[#3F4143] px-6 py-3.5 font-bold text-sm hover:border-[#8DBD42] hover:text-[#44781a] transition-colors"
-                >
-                  Request Free Assessment <ArrowRight size={15} />
-                </Link>
-              </div>
-            </FadeIn>
-
-            {/* Photo — full height, bleeds to right edge */}
-            <FadeIn direction="left" className="relative min-h-[340px] lg:min-h-0">
-              <img
-                src={TRUCK_PHOTO}
-                alt={`Heritage Restoration crew on the way to a job in ${city.name}`}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-brand-linen/50 via-transparent to-transparent lg:from-brand-linen/30" />
-              {/* Floating badge */}
-              <div className="absolute bottom-6 right-6 bg-[#173d24] rounded-none text-white px-5 py-4 shadow-[0_18px_40px_rgba(23,61,36,0.12)]">
-                <div className="text-3xl font-black font-serif text-[#8DBD42] leading-none">22</div>
-                <div className="text-[12px] font-black uppercase tracking-widest text-white/60 mt-1">
-                  Years in Washington
-                </div>
-              </div>
-            </FadeIn>
-          </div>
-        </section>
-
-        {/* ── Process — connected circles ── */}
-        <section className="bg-white py-20 md:py-28 border-t border-gray-100 relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#8DBD42]/20 to-transparent" />
-          <Container>
-            <FadeIn className="text-center mb-20" direction="up">
-              <span className="overline-label">How We Work</span>
-              <h2 className="text-3xl md:text-[42px] font-bold text-[#3F4143] mt-2 font-serif">
-                What Happens When You Call Us
-              </h2>
-              <p className="text-[#3F4143]/80 font-sans mt-3 max-w-lg mx-auto text-[15px]">
-                A clear, no-surprises process — from first call to final walk-through.
-              </p>
-            </FadeIn>
-
-            <div className="relative">
-              {/* SVG curved connectors — desktop only */}
-              <svg
-                className="hidden lg:block absolute pointer-events-none"
-                style={{ top: "54px", left: "12.5%", width: "75%", height: "36px" }}
-                viewBox="0 0 300 36"
-                preserveAspectRatio="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path d="M 0,18 Q 50,2 100,18" fill="none" stroke="#8DBD42" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.45"/>
-                <path d="M 100,18 Q 150,2 200,18" fill="none" stroke="#8DBD42" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.45"/>
-                <path d="M 200,18 Q 250,2 300,18" fill="none" stroke="#8DBD42" strokeWidth="1.5" strokeDasharray="5 4" opacity="0.45"/>
-              </svg>
-
-              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-6">
-                {getLocalProcess(city).map((step, idx) => (
-                  <FadeIn key={step.num} delay={idx * 0.14} direction="up">
-                    <div className="group flex flex-col items-center text-center">
-                      {/* Step number label */}
-                      <span className="text-[12px] font-black uppercase tracking-[0.22em] text-[#44781a] mb-3">
-                        {step.num}
-                      </span>
-                      {/* Circle icon */}
-                      <div className="relative z-10 w-[72px] h-[72px] rounded-full bg-[#8DBD42]/12 border-2 border-[#8DBD42]/40 shadow-[0_6px_28px_rgba(141,189,66,0.18)] flex items-center justify-center text-[#8DBD42] mb-6 group-hover:bg-[#8DBD42] group-hover:border-[#8DBD42] group-hover:text-white group-hover:shadow-[0_8px_32px_rgba(141,189,66,0.35)] transition-all duration-300">
-                        {/* Inner ring */}
-                        <span className="absolute inset-[6px] rounded-full border border-[#8DBD42]/25 group-hover:border-white/20 transition-colors duration-300" />
-                        <span className="relative">{step.icon}</span>
-                      </div>
-                      <h3 className="font-bold text-[#3F4143] text-[16px] mb-2.5 font-serif leading-snug">
-                        {step.title}
-                      </h3>
-                      <p className="text-[#3F4143]/80 text-[14px] leading-relaxed font-sans">
-                        {step.desc}
-                      </p>
-                    </div>
-                  </FadeIn>
-                ))}
-              </div>
-            </div>
-          </Container>
-        </section>
-
-        {/* ── Services — numbered cards, light green bg ── */}
-        <section className="relative bg-white overflow-hidden pb-16 md:pb-24">
-          {/* Light green top band covers title + top half of cards */}
-          <div className="absolute top-0 left-0 right-0 h-[340px] md:h-[360px] bg-[#E8F5E0]" />
-          <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#E8F5E0]" />
-          {/* Subtle glow on light band */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[200px] rounded-full bg-[#8DBD42]/8 blur-[80px] pointer-events-none" />
-
-          <Container className="relative z-10 pt-20">
-            <FadeIn className="text-center mb-14 text-[#3F4143]" direction="up">
-              <span className="text-[12px] font-black uppercase tracking-[0.22em] text-[#44781a]">What We Do</span>
-              <h2 className="text-3xl md:text-[42px] font-bold mt-2 font-serif">
-                Restoration Services in {city.name}
-              </h2>
-              <p className="text-[#3F4143]/80 font-sans mt-3 max-w-lg mx-auto text-[15px]">
-                From the first emergency call to the final walk-through — we handle every step.
-              </p>
-            </FadeIn>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {getLocalServices(city).map((s, idx) => (
-                <FadeIn
-                  key={s.title}
-                  delay={idx * 0.1}
-                  direction="up"
-                  className="card-3d group bg-white rounded-none p-7 flex flex-col shadow-[0_8px_32px_rgba(23,61,36,0.10)] hover:shadow-[0_24px_60px_rgba(23,61,36,0.18)] hover:-translate-y-2 transition-all duration-300"
-                >
-                  {/* Large number */}
-                  <span aria-hidden="true" className="text-[52px] font-black font-serif text-[#8DBD42]/18 leading-none mb-1 group-hover:text-[#8DBD42]/32 transition-colors duration-300 select-none">
-                    0{idx + 1}
-                  </span>
-                  {/* Icon */}
-                  <div className="w-10 h-10 rounded-none bg-[#8DBD42]/10 flex items-center justify-center text-[#8DBD42] mb-4 group-hover:bg-[#8DBD42] group-hover:text-white transition-all duration-300">
-                    {s.icon}
-                  </div>
-                  <h3 className="font-bold text-[#3F4143] text-[17px] mb-2.5 font-serif leading-snug">
-                    {s.title}
+              </ul>
+              {city.zips.length > 0 && (
+                <>
+                  <h3 className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#44781a]">
+                    {city.name} ZIP codes
                   </h3>
-                  <p className="text-[#3F4143]/80 text-sm leading-relaxed font-sans mb-5 flex-1">
-                    {s.desc}
-                  </p>
-                  <Link
-                    href={s.href}
-                    className="inline-flex items-center gap-1.5 text-[#44781a] font-bold text-sm group-hover:gap-3 transition-all duration-200"
-                  >
-                    {s.cta} <ArrowRight size={14} />
-                  </Link>
-                </FadeIn>
-              ))}
-            </div>
-          </Container>
-        </section>
-
-        {/* ── Neighborhoods ── */}
-        <section className="bg-white py-12 md:py-16 border-t border-gray-100">
-          <Container size="narrow">
-            <FadeIn direction="up" className="text-center mb-10">
-              <span className="overline-label">Coverage</span>
-              <h2 className="text-2xl md:text-[34px] font-bold text-[#3F4143] mt-2 font-serif">
-                {city.name} Neighborhoods We Serve
-              </h2>
-              <p className="text-[#3F4143]/80 font-sans mt-3 max-w-md mx-auto text-[15px]">
-                Our crews know every neighborhood in {city.name} — response time doesn't change based on where you live.
-              </p>
-            </FadeIn>
-            <FadeIn direction="up" className="flex flex-wrap justify-center gap-3">
-              {city.neighborhoods.map(n => (
-                <div
-                  key={n}
-                  className="flex items-center gap-2 bg-brand-linen rounded-full text-[#3F4143]/75 text-sm font-semibold px-5 py-2.5 hover:text-[#44781a] hover:bg-[#8DBD42]/10 transition-colors cursor-default"
-                >
-                  <MapPin size={12} className="text-[#8DBD42]" />
-                  {n}
-                </div>
-              ))}
-            </FadeIn>
-            <FadeIn direction="up" className="mt-7 text-center">
-              <p className="text-[#3F4143]/80 text-sm font-sans">
-                Don't see your neighborhood?{" "}
-                <a href="tel:+13604561886" className="text-[#44781a] font-bold hover:underline">
-                  Call us
-                </a>{" "}
-                — we cover all of {city.county}.
-              </p>
-            </FadeIn>
-          </Container>
-        </section>
-
-        {/* ── Why Heritage — photo left, checklist right ── */}
-        <section className="bg-brand-linen overflow-hidden py-0">
-          <div className="lg:grid lg:grid-cols-2">
-
-            {/* Before/After slider — full height, bleeds to left edge */}
-            <FadeIn direction="right" className="relative min-h-[380px] lg:min-h-[640px] overflow-hidden">
-              <BeforeAfterSlider
-                beforeSrc={BEFORE_IMG}
-                afterSrc={AFTER_IMG}
-                beforeAlt={`Fire damage before Heritage Restoration`}
-                afterAlt={`Fully restored home by Heritage Restoration in ${city.name}`}
-              />
-              {/* Warranty badge — bottom right */}
-              <img
-                src="/photo/warranty-badge-icon.png"
-                alt="5-Year Workmanship Warranty"
-                className="absolute bottom-4 right-4 z-20 w-28 md:w-32 pointer-events-none drop-shadow-2xl"
-              />
-            </FadeIn>
-
-            {/* Content side — light green panel */}
-            <FadeIn direction="up" className="bg-[#eef7de] py-16 md:py-24 px-6 md:px-14 lg:px-16 xl:px-20 flex flex-col justify-center">
-              <span className="text-[12px] font-black uppercase tracking-[0.22em] text-[#44781a]">Why Heritage</span>
-              <h2 className="text-3xl md:text-[38px] font-bold text-[#8DBD42] mt-2 mb-3 font-serif leading-tight">
-                Why {city.name} Homeowners Choose Us
-              </h2>
-              <p className="text-[#3F4143]/80 font-sans text-[15px] leading-relaxed mb-8">
-                We're not a franchise dispatched from out of state. Our crews are
-                based right here — we know {city.county}, we respond faster, and
-                we stay with you through every step of the insurance process.
-              </p>
-
-              <div className="space-y-4 mb-8">
-                {[
-                  { icon: <MapPin size={20} />, label: "Locally Owned", text: `Not an out-of-town franchise — rooted in ${city.county}` },
-                  { icon: <Clock size={20} />, label: "60-Min Emergency Response", text: "24/7/365 dispatch including all holidays" },
-                  { icon: <ShieldCheck size={20} />, label: "Certified & Licensed", text: "IICRC-certified techs and licensed WA general contractor" },
-                  { icon: <BadgeCheck size={20} />, label: "Price Matching", text: "We bill your carrier directly — you pay only your deductible" },
-                ].map((item, i) => (
-                  <FadeIn key={i} delay={i * 0.08} direction="up">
-                    <div className="flex gap-4 items-start group">
-                      <div className="w-12 h-12 rounded-none bg-[#8DBD42] flex items-center justify-center text-[#173d24] flex-shrink-0 shadow-[0_4px_16px_rgba(141,189,66,0.30)] group-hover:bg-[#8DBD42]/80 transition-colors duration-300">
-                        {item.icon}
-                      </div>
-                      <div className="pt-0.5">
-                        <p className="text-[#44781a] font-black text-[15px] font-serif mb-0.5">{item.label}</p>
-                        <p className="text-[#3F4143]/80 text-[13px] leading-snug font-sans">{item.text}</p>
-                      </div>
-                    </div>
-                  </FadeIn>
-                ))}
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="tel:+13604561886"
-                  className="btn-3d inline-flex items-center justify-center gap-2 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-6 py-3.5 font-bold text-sm transition-colors duration-200 rounded-none shadow-[0_10px_24px_rgba(23,61,36,0.10)]"
-                >
-                  <Phone size={16} /> Call (360) 456-1886
-                </a>
-                <Link
-                  href="/contact"
-                  className="btn-3d inline-flex items-center justify-center gap-2 border-2 border-[#44781a]/40 text-[#44781a] px-6 py-3.5 font-bold text-sm hover:border-[#8DBD42] hover:text-[#44781a] transition-colors rounded-none"
-                >
-                  Request Assessment <ArrowRight size={15} />
-                </Link>
-              </div>
-              <p className="text-[#3F4143]/80 text-xs font-sans mt-4">
-                Available 24 hours a day, 7 days a week, 365 days a year
-              </p>
+                  <p className="mt-3 text-[16px] text-[#2F3335]">{city.zips.join(", ")}</p>
+                </>
+              )}
             </FadeIn>
           </div>
         </section>
 
-        {/* ── FAQ — clean borderless accordion ── */}
-        <section className="bg-white py-20 md:py-24 border-t border-gray-100">
-          <Container size="narrow">
-            <FadeIn className="text-center mb-12" direction="up">
-              <span className="overline-label">Common Questions</span>
-              <h2 className="text-3xl md:text-[42px] font-bold text-[#3F4143] mt-2 font-serif">
-                {city.name} Restoration FAQs
-              </h2>
-              <p className="text-[#3F4143]/80 font-sans mt-3 max-w-lg mx-auto text-[15px]">
-                Answers to the questions we hear most from {city.county} homeowners.
-              </p>
+        {/* 5 ── Process: short summary ── */}
+        <section className="bg-[#F7F5F0] py-16 md:py-24">
+          <div className="mx-auto max-w-[1200px] px-6">
+            <FadeIn direction="up" className="max-w-[760px]">
+              <span className="overline-label">How We Work</span>
+              <h2 className={H2}>{copy.processTitle}</h2>
             </FadeIn>
-            <div className="max-w-3xl mx-auto">
-              {localFaqs.map((f: any, idx: number) => (
-                <FadeIn key={idx} delay={idx * 0.04} direction="up">
-                  <FaqItem question={f.question} answer={f.answer} />
-                </FadeIn>
+            <ol className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
+              {getLocalProcess(city).map((step, i) => (
+                <li key={step.title}>
+                  <FadeIn delay={i * 0.08} direction="up" className="h-full border-t-2 border-[#8DBD42] pt-6">
+                    <div className="flex items-center gap-3">
+                      <span className="font-serif text-[30px] font-bold leading-none text-[#44781a]">0{i + 1}</span>
+                      <span className="text-[#44781a]">{step.icon}</span>
+                    </div>
+                    <h3 className="mt-4 font-serif text-[19px] font-bold text-[#1f2a24]">{step.title}</h3>
+                    <p className={`mt-2 ${PROSE} text-[15px] leading-relaxed text-[#3F4143]/80`}>{step.desc}</p>
+                  </FadeIn>
+                </li>
+              ))}
+            </ol>
+            <Link
+              href="/services/fire-restoration#restoration-steps"
+              className="mt-10 inline-flex items-center gap-2 text-[15px] font-bold text-[#44781a] hover:underline"
+            >
+              See our full restoration steps <ArrowRight size={14} />
+            </Link>
+          </div>
+        </section>
+
+        {/* 6 ── FAQ (same text as the FAQPage JSON-LD) ── */}
+        <section className="bg-white py-16 md:py-24">
+          <div className="mx-auto max-w-[880px] px-6">
+            <FadeIn direction="up">
+              <span className="overline-label">Common Questions</span>
+              <h2 className={H2}>{copy.faqTitle}</h2>
+            </FadeIn>
+            <div className="mt-10 border-t border-[#E6E1D7]">
+              {faqs.map(f => (
+                <details key={f.question} className="group border-b border-[#E6E1D7]">
+                  <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+                    <h3 className="font-serif text-[17px] font-bold leading-snug text-[#1f2a24] transition-colors group-hover:text-[#44781a] md:text-[19px]">
+                      {f.question}
+                    </h3>
+                    <Plus
+                      size={20}
+                      className="mt-1 shrink-0 text-[#44781a] transition-transform duration-300 group-open:rotate-45"
+                    />
+                  </summary>
+                  <p className={`${PROSE} pb-6 text-[16px] leading-relaxed text-[#3F4143]/80`}>{f.answer}</p>
+                </details>
               ))}
             </div>
-            <FadeIn direction="up" className="mt-10 text-center">
-              <Link
-                href="/resources/faq"
-                className="inline-flex items-center gap-2 text-[#44781a] font-bold text-sm hover:underline"
-              >
-                View all FAQs <ArrowRight size={13} />
-              </Link>
+            <Link href="/resources/faq" className="mt-8 inline-flex items-center gap-2 text-[15px] font-bold text-[#44781a] hover:underline">
+              View all FAQs <ArrowRight size={14} />
+            </Link>
+          </div>
+        </section>
+
+        {/* 7 ── Nearby areas (hub and spoke) ── */}
+        <section className="bg-[#F7F5F0] py-16 md:py-24">
+          <div className="mx-auto max-w-[1200px] px-6">
+            <FadeIn direction="up" className="max-w-[760px]">
+              <span className="overline-label">Nearby Areas</span>
+              <h2 className={H2}>{copy.nearbyTitle}</h2>
+              <p className={`mt-4 ${PROSE} text-[16px] leading-relaxed text-[#3F4143]/80`}>{copy.nearbyIntro}</p>
             </FadeIn>
-          </Container>
+            {nearbyPages.length > 0 && (
+              <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {nearbyPages.map(n => (
+                  <li key={n.slug}>
+                    <Link
+                      href={`/service-area/${n.slug}`}
+                      className="btn-3d group flex h-full items-center justify-between gap-3 border border-[#E6E1D7] bg-white px-4 py-3.5 transition-colors hover:border-[#8DBD42]"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-[15.5px] font-bold text-[#1f2a24]">{n.full}</span>
+                        <span className="block truncate text-[13px] text-[#3F4143]/80">{n.county}</span>
+                      </span>
+                      <ArrowUpRight size={16} className="shrink-0 text-[#3F4143]/80 transition-colors group-hover:text-[#173d24]" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link
+              href="/service-areas"
+              className="mt-8 inline-flex items-center gap-2 text-[15px] font-bold text-[#44781a] hover:underline"
+            >
+              View all service areas <ArrowRight size={14} />
+            </Link>
+          </div>
         </section>
 
-        {/* ── Nearby Communities + Emergency CTA — combined light green ── */}
-        <section className="bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_22%)] py-20 md:py-28 relative overflow-hidden">
-          {/* Decorative accents */}
-
-          <Container>
-            <div className="lg:grid lg:grid-cols-[1fr_460px] lg:gap-20 items-start">
-
-              {/* Left — serving area + stats + city links */}
-              <FadeIn direction="up">
-                <span className="text-[12px] font-black uppercase tracking-[0.22em] text-[#55664a]">Nearby Communities</span>
-                <h2 className="text-[28px] md:text-[38px] font-black font-serif text-[#173d24] mt-2 mb-4 uppercase leading-tight">
-                  Serving {city.name} and the<br className="hidden sm:block" /> Greater {city.county} Area
-                </h2>
-                <p className="text-[#3F4143]/80 font-sans text-[15px] leading-relaxed mb-8 max-w-md">
-                  Heritage covers the I-5 corridor through Western Washington — from Lewis County north through Pierce County. Every crew dispatched from our local Lacey headquarters.
-                </p>
-
-                {/* Big counter */}
-                <div className="mb-8 pb-8 border-b border-[#173d24]/12">
-                  <div className="text-[80px] md:text-[100px] font-black font-serif text-[#44781a] leading-none tabular-nums">
-                    <StatCounter value={22} suffix="+" label="Years" />
-                  </div>
-                  <div className="text-[12px] font-black uppercase tracking-[0.22em] text-[#3F4143]/80 mt-1">
-                    Years Serving Washington
-                  </div>
-                  {/* Trust badges */}
-                  <div className="grid grid-cols-4 gap-3 mt-6">
-                    {TRUST_BADGES.map(badge => (
-                      <div key={badge.title} className="flex flex-col items-center text-center">
-                        <img src={badge.src} alt={badge.alt} loading="lazy" className="h-14 w-auto object-contain drop-shadow-md" />
-                        <p className="mt-1.5 font-bold uppercase tracking-[0.08em] text-[12px] leading-tight text-[#3F4143]/80">{badge.title}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* City links */}
-                {nearbyCityLinks.length > 0 && (
-                  <>
-                    <div className="grid grid-cols-2 gap-3 mb-4">
-                      {nearbyCityLinks.map((nearby, idx) => (
-                        <FadeIn key={nearby.slug} delay={idx * 0.07} direction="up">
-                          <Link
-                            href={`/service-area/${nearby.slug}`}
-                            className="btn-3d group flex items-center gap-2.5 bg-white hover:bg-[#8DBD42]/8 border border-[#173d24]/10 hover:border-[#8DBD42]/40 rounded-none px-4 py-3 transition-all duration-200 shadow-[0_2px_8px_rgba(23,61,36,0.04)]"
-                          >
-                            <MapPin size={13} className="text-[#8DBD42] flex-shrink-0" />
-                            <div className="min-w-0">
-                              <div className="font-bold text-[#173d24] text-[13px] group-hover:text-[#44781a] transition-colors leading-tight truncate">
-                                {nearby.name}, WA
-                              </div>
-                              <div className="text-[#3F4143]/80 text-[12px] font-sans">{nearby.county}</div>
-                            </div>
-                            <ArrowRight size={12} className="text-[#3F4143]/20 group-hover:text-[#44781a] ml-auto flex-shrink-0 group-hover:translate-x-0.5 transition-all duration-200" />
-                          </Link>
-                        </FadeIn>
-                      ))}
-                    </div>
-                    <Link
-                      href="/service-areas"
-                      className="inline-flex items-center gap-2 text-[#3F4143]/80 hover:text-[#44781a] font-bold text-sm transition-colors"
-                    >
-                      View all service areas <ArrowRight size={13} />
-                    </Link>
-                  </>
-                )}
-              </FadeIn>
-
-              {/* Right — Emergency CTA */}
-              <FadeIn direction="up" delay={0.15} className="mt-16 lg:mt-0">
-                {/* Card container */}
-                <div className="bg-[#173d24] rounded-none p-8 md:p-10 shadow-[0_32px_80px_rgba(23,61,36,0.22)] relative overflow-hidden">
-                  {/* Subtle inner glow */}
-                  <div className="absolute -top-20 -right-20 w-[300px] h-[300px] rounded-full bg-[#8DBD42]/10 blur-[60px] pointer-events-none" />
-
-                  {/* Live indicator */}
-                  <FadeIn direction="up" className="flex items-center gap-2.5 mb-6 relative z-10">
-                    <span className="relative flex h-2.5 w-2.5 flex-shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#8DBD42] opacity-60" />
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#8DBD42]" />
-                    </span>
-                    <span className="text-[#8DBD42] text-[12px] font-black uppercase tracking-[0.26em]">
-                      Live Dispatch — {city.county} — 24 / 7 / 365
-                    </span>
-                  </FadeIn>
-
-                  {/* Headline */}
-                  <FadeIn direction="up" className="relative z-10 text-white">
-                    <h2 className="text-[36px] md:text-[48px] font-black font-serif leading-[1.05] mb-2">
-                      Damage in {city.name}?
-                    </h2>
-                    <p className="text-[#8DBD42] text-[36px] md:text-[48px] font-black font-serif leading-[1.05] mb-5">
-                      We're on our way.
-                    </p>
-                    <p className="text-white/75 font-sans text-[15px] leading-relaxed mb-8">
-                      Based {city.distance}. IICRC-certified crews dispatched in under 60 minutes — around the clock, every day of the year, including holidays.
-                    </p>
-                  </FadeIn>
-
-                  {/* Phone button */}
-                  <FadeIn direction="up" className="relative z-10 space-y-3">
-                    <a
-                      href="tel:+13604561886"
-                      className="btn-3d flex flex-col items-center gap-1 w-full bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-6 py-4 font-bold transition-all duration-200 shadow-[0_0_40px_rgba(141,189,66,0.25)] hover:shadow-[0_0_60px_rgba(141,189,66,0.45)] hover:scale-[1.02] rounded-none"
-                    >
-                      <span className="flex items-center gap-3 text-[22px] font-black">
-                        <Phone size={20} /> (360) 456-1886
-                      </span>
-                      <span className="text-[#173d24] text-[12px] font-semibold">
-                        Tap to Call — Answered 24/7
-                      </span>
-                    </a>
-                    <Link
-                      href="/contact"
-                      className="btn-3d flex items-center justify-center gap-2 w-full border border-white/15 hover:border-[#8DBD42]/60 text-white/85 hover:text-[#8DBD42] px-6 py-3 font-bold text-sm transition-colors rounded-none"
-                    >
-                      Request Free Damage Assessment <ArrowRight size={14} />
-                    </Link>
-                  </FadeIn>
-
-                  {/* Trust row */}
-                  <FadeIn direction="up" className="relative z-10 flex flex-wrap gap-x-5 gap-y-3 mt-7 pt-7 border-t border-white/10">
-                    {[
-                      { icon: <Clock size={13} />, text: "60-Min Response" },
-                      { icon: <ShieldCheck size={13} />, text: "IICRC Certified" },
-                      { icon: <BadgeCheck size={13} />, text: "5-Year Workmanship Warranty" },
-                      { icon: <CheckCircle size={13} />, text: "Direct Insurance Billing" },
-                    ].map(item => (
-                      <div key={item.text} className="flex items-center gap-1.5 text-white/75 text-[12px] font-semibold">
-                        <span className="text-[#8DBD42]">{item.icon}</span>
-                        {item.text}
-                      </div>
-                    ))}
-                  </FadeIn>
-                </div>
-              </FadeIn>
-
-            </div>
-          </Container>
+        {/* Shared trust badges, after the city's own content */}
+        <section className="bg-white pb-4 pt-16 md:pt-20">
+          <div className="mx-auto max-w-[1120px] px-6">
+            <TrustBadges />
+          </div>
         </section>
+
+        {/* 8 ── CTA ── */}
+        <PageCTA
+          kicker={copy.cta.kicker}
+          title={copy.cta.title}
+          primary={{ href: `tel:${DISPATCH_TEL}`, label: `Call ${DISPATCH_PHONE}` }}
+          secondary={{ href: "/contact", label: "Free Damage Assessment" }}
+          image={{ src: CTA_IMAGE, alt: `Heritage Restoration crew serving ${city.full}` }}
+        >
+          <p>
+            Call any time, day or night, and our {office.town} team will get your {city.name} property
+            secured and your claim started.
+            {isSouth && <> You can also reach the South office directly at {office.phone}.</>}
+          </p>
+        </PageCTA>
       </div>
     </Layout>
   );

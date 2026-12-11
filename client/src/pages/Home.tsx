@@ -54,6 +54,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HERO_CREDENTIALS = [
+  "22+ Years Serving Washington",
+  "Licensed & Bonded in WA",
+  "Locally Owned & Operated",
+];
 const HERO_IMAGE = "/photo/hero-new.jpg";
 const ABOUT_IMAGE = "/photo/who-we-are.jpg";
 const SERVICE_FIRE = "/photo/card-fire.jpg";
@@ -98,7 +103,7 @@ const fallbackTestimonials: DisplayReview[] = [
 ];
 
 import TrustBadges from "@/components/TrustBadges";
-import StaticTrustBar from "@/components/StaticTrustBar";
+import RestorationJourney from "@/components/RestorationJourney";
 
 function FadeUp({
   children,
@@ -286,28 +291,7 @@ function SpinCounter({ value, suffix = "" }: { value: number; suffix?: string })
 
 export default function Home() {
   const [sliderPercent, setSliderPercent] = useState(50);
-  const [activeStep, setActiveStep] = useState(0);
-  // Desktop: the process section is tall and its content sticks to the screen;
-  // scrolling through it moves the active step from 1 to 8. Hover still picks
-  // a step directly (until the next scroll).
-  const processRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress: processProgress } = useScroll({
-    target: processRef,
-    offset: ["start 64px", "end end"],
-  });
-  useMotionValueEvent(processProgress, "change", v => {
-    if (typeof window === "undefined" || window.innerWidth < 1024) return;
-    const step = Math.min(7, Math.max(0, Math.floor(v * 8)));
-    setActiveStep(prev => (prev === step ? prev : step));
-  });
-  const [activeService, setActiveService] = useState(2);
-  // Wait briefly before switching services so sweeping the mouse across the
-  // row doesn't flash through every photo.
-  const serviceHoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previewService = (i: number, delay = 90) => {
-    if (serviceHoverTimer.current) clearTimeout(serviceHoverTimer.current);
-    serviceHoverTimer.current = setTimeout(() => setActiveService(i), delay);
-  };
+
   const [reviews, setReviews] = useState<DisplayReview[]>(fallbackTestimonials);
   const [currentReviewIndex, setCurrentReviewIndex] = useState(0);
   const pageRef = useRef<HTMLDivElement | null>(null);
@@ -480,6 +464,41 @@ export default function Home() {
     return () => ctx.revert();
   }, [reduceMotion]);
 
+
+  // Sister-site motion, homepage only (desktop, mouse/trackpad only): the hero
+  // photo drifts down slowly as the hero scrolls away, while the frosted glass
+  // and the hero text dissolve together to show the photo clearly. The scroll-linked
+  // section glide for every page lives in Layout.tsx.
+  // Reduced motion skips all of it.
+  useEffect(() => {
+    if (reduceMotion || !pageRef.current) return;
+    const root = pageRef.current;
+    const small = window.matchMedia("(max-width: 767px)").matches;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    let ctx: ReturnType<typeof gsap.context> | undefined;
+    const timer = window.setTimeout(() => {
+      ctx = gsap.context(() => {
+        if (fine && !small && heroRef.current) {
+          gsap.to("[data-gsap-hero-image]", {
+            yPercent: 8.5,
+            ease: "none",
+            scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
+          });
+          // As you scroll down, the frosted glass dissolves to reveal the photo
+          // clearly. The hero text fades out with it (and drifts up), so text is
+          // never left over the unfrosted photo where it would be hard to read.
+          const reveal = { trigger: heroRef.current, start: "top top", end: "55% top", scrub: true };
+          gsap.to(".hero-frost, [data-hero-lighten]", { opacity: 0, ease: "none", scrollTrigger: reveal });
+          gsap.to("[data-hero-content]", { opacity: 0, y: -48, ease: "none", scrollTrigger: reveal });
+        }
+      }, root);
+      ScrollTrigger.refresh();
+    }, 600);
+    return () => {
+      window.clearTimeout(timer);
+      ctx?.revert();
+    };
+  }, [reduceMotion]);
 
   const services = [
     {
@@ -746,54 +765,77 @@ export default function Home() {
         <section
           id="home-hero"
           ref={heroRef}
-          className="relative overflow-hidden bg-[#173d24] pt-[120px] sm:pt-[116px] lg:pt-[132px] min-h-[calc(100svh-56px)] lg:min-h-[100svh] flex flex-col"
+          className="relative overflow-hidden bg-[#FAF9F6] pt-[120px] sm:pt-[116px] lg:pt-[132px] min-h-[calc(100svh-56px)] lg:min-h-[100svh] flex flex-col"
         >
-          <img
-            data-gsap-hero-image
-            src="/photo/hero-crew-tarp.jpg"
-            alt="Heritage Restoration crew tarping and boarding up a fire-damaged home"
-            fetchPriority="high"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover object-[70%_75%]"
-          />
-          {/* Left column: heavy white fade for text legibility */}
+          {/* Desktop photo. Phones see the photo as a card above the text instead
+              (below), and the <source> hands this hidden copy the same small file,
+              so phones download it only once. .hero-photo-desk feathers the left
+              edge (no visible seam on wide screens) and grades the colour. */}
+          <picture>
+            <source media="(max-width: 1023px)" srcSet="/photo/heritage-office-hero-900.webp" />
+            <img
+              data-gsap-hero-image
+              src="/photo/heritage-office-hero.webp"
+              alt="Heritage Restoration office with branded vans, a truck and a car parked out front"
+              fetchPriority="high"
+              decoding="async"
+              className="hero-photo-desk hidden lg:block absolute right-0 lg:top-[-10%] lg:h-[110%] lg:w-[calc(100%_-_max(64px,(100%_-_1440px)/2)_-_88px)] object-cover lg:object-[0%_70%]"
+            />
+          </picture>
+          {/* Soft shading toward the photo's outer edges (right and bottom), only
+              to the right of the text, for a richer, more cinematic photo. */}
+          <div className="hero-photo-shade hidden lg:block absolute inset-y-0 right-0 pointer-events-none" aria-hidden="true" />
+          {/* Frosted glass behind the text (desktop): the photo is blurred and
+              softly lightened rather than washed out, ending just past the text.
+              Styles: .hero-frost in index.css */}
+          <div className="hero-frost hidden lg:block absolute inset-0 pointer-events-none" aria-hidden="true" />
           <div
-            className="absolute inset-0"
+            data-hero-lighten
+            className="absolute inset-0 pointer-events-none hidden lg:block"
             style={{
               background:
-                "linear-gradient(105deg, rgba(250,249,246,0.97) 0%, rgba(250,249,246,0.94) 34%, rgba(250,249,246,0.72) 46%, rgba(250,249,246,0.2) 58%, transparent 68%)",
+                "radial-gradient(ellipse at 10% 88%, rgba(250,249,246,0.7) 0%, rgba(250,249,246,0.5) 20%, rgba(250,249,246,0.2) 42%, transparent 62%)",
             }}
           />
-          {/* Fixed-width white band behind the text column, so the headline stays
-              on a clean background on narrower laptops where % stops fall short */}
-          <div
-            className="absolute inset-0 hidden lg:block pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(100deg, rgba(250,249,246,0.95) 0px, rgba(250,249,246,0.9) 700px, rgba(250,249,246,0.35) 840px, transparent 960px)",
-            }}
-          />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(ellipse at 10% 88%, rgba(250,249,246,0.96) 0%, rgba(250,249,246,0.82) 20%, rgba(250,249,246,0.38) 42%, transparent 68%)",
-            }}
-          />
+          {/* Credentials as liquid-glass pills over the photo (desktop): bottom
+              right, above the caption — two rows on laptops, one row on wide
+              screens (1600px+). They slide in one after another
+              when the page opens and lift with a light sweep on hover.
+              Styles: .glass-pill in index.css */}
+          <ul className="hidden lg:flex absolute right-8 xl:right-12 bottom-[150px] xl:bottom-[160px] short:bottom-[40px] z-20 flex-row flex-wrap justify-end gap-3 max-w-[480px] xl:max-w-[600px] min-[1600px]:max-w-none min-[1600px]:flex-nowrap" style={bodyStyle}>
+            {HERO_CREDENTIALS.map((item, i) => (
+              <li key={item} className="glass-pill" style={{ "--d": `${1.1 + i * 0.22}s` } as React.CSSProperties}>
+                <span className="glass-pill-icon" aria-hidden="true">
+                  <Check size={15} className="stroke-[3]" />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
           <p className="hidden lg:block short:hidden absolute right-8 bottom-[92px] xl:bottom-[96px] z-10 bg-[#173d24]/90 px-4 py-2.5 text-[13px] text-white/90" style={bodyStyle}>
-            Heritage crew tarping and boarding up a fire-damaged home
+            Heritage Restoration Lacey Office
           </p>
-          {/* Mobile-only extra white overlay */}
-          <div className="absolute inset-0 bg-[#FAF9F6]/80 lg:hidden pointer-events-none" />
 
           {/* Hero content */}
-          <div className="relative z-10 w-full flex-1 flex flex-col justify-center max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-16 min-[1570px]:px-0 py-6 lg:py-12 midh:py-6 short:py-6">
+          <div data-hero-content className="relative z-10 w-full flex-1 flex flex-col justify-center max-w-[1440px] mx-auto px-6 sm:px-8 lg:px-16 min-[1570px]:px-0 py-6 lg:py-12 midh:py-6 short:py-6">
             <div className="max-w-[640px] xl:max-w-[720px] short:max-w-[780px]">
+              {/* Phones and tablets: the photo as a card above the text, so the
+                  text sits on clean ivory instead of over a washed-out photo. */}
+              <div className="lg:hidden mb-6 aspect-[16/10] overflow-hidden rounded-[6px] shadow-[0_2px_6px_rgba(23,61,36,0.1),0_18px_36px_-14px_rgba(23,61,36,0.35)]">
+                <img
+                  src="/photo/heritage-office-hero-900.webp"
+                  alt="Heritage Restoration office with branded vans, a truck and a car parked out front"
+                  width={900}
+                  height={507}
+                  decoding="async"
+                  className="h-full w-full object-cover scale-[1.35] origin-[62%_88%]"
+                />
+              </div>
               <FadeUp triggerImmediately={true} delay={0.05}>
                 <p
                   data-gsap-hero-item
-                  className="text-[15px] sm:text-[16px] font-semibold mb-4 sm:mb-5 midh:mb-4 short:mb-4 text-[#173d24]"
-                  style={bodyStyle}
+                  className="overline-label mb-4 sm:mb-6 midh:mb-4 short:mb-4"
+                  style={{ color: "#173d24" }}
                 >
                   Residential and commercial restoration in Western Washington
                 </p>
@@ -807,7 +849,7 @@ export default function Home() {
                     <br className="short:hidden" />
                     Your Property.
                   </span>{" "}
-                  <span className="block text-[2.1rem] sm:text-[2.5rem] md:text-[3.7rem] lg:text-[4.4rem] xl:text-[5.3rem] midh:text-[3.6rem] short:text-[2.95rem] text-[#44781a] font-bold mt-1">
+                  <span className="block text-[2.1rem] sm:text-[2.5rem] md:text-[3.7rem] lg:text-[4.4rem] xl:text-[5.3rem] midh:text-[3.6rem] short:text-[2.95rem] text-[#44781a] font-normal italic mt-1">
                     Restoring Your{" "}
                     <br className="short:hidden" />
                     Peace of Mind.
@@ -834,7 +876,7 @@ export default function Home() {
                   <motion.a
                     data-gsap-hero-button
                     href="tel:+13604561886"
-                    className="btn-3d group inline-flex items-center gap-2.5 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 text-[15px] font-bold transition-all duration-300 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(141,189,66,0.25)] active:translate-y-0"
+                    className="btn-3d group inline-flex items-center gap-2.5 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 text-[13px] font-bold transition-all duration-300 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(141,189,66,0.25)] active:translate-y-0"
                     style={bodyStyle}
                     transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
                     whileHover={{ y: -2, scale: 1.025 }}
@@ -852,7 +894,7 @@ export default function Home() {
                         setLocation("/contact");
                       }}
                       data-gsap-hero-button
-                      className="group inline-flex items-center gap-2 border-2 border-[#173d24]/30 hover:border-[#173d24] text-[#173d24] px-7 py-[14px] text-[15px] font-bold transition-all duration-300 bg-white/60 hover:bg-white/90 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(0,0,0,0.05)] active:translate-y-0 cursor-pointer"
+                      className="btn-caps group inline-flex items-center gap-2 border-2 border-[#173d24]/30 hover:border-[#173d24] text-[#173d24] px-7 py-[14px] text-[13px] font-bold transition-all duration-300 bg-white/60 hover:bg-white/90 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(0,0,0,0.05)] active:translate-y-0 cursor-pointer"
                       style={bodyStyle}
                       transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1] }}
                       whileHover={{ y: -2, scale: 1.025 }}
@@ -872,78 +914,42 @@ export default function Home() {
                   Managing a commercial or multi-family property? See commercial restoration
                 </Link>
               </FadeUp>
+              <ul className="lg:hidden mt-6 flex flex-wrap gap-2" style={bodyStyle}>
+                {HERO_CREDENTIALS.map(item => (
+                  <li key={item} className="glass-pill glass-pill--sm">
+                    <span className="glass-pill-icon" aria-hidden="true">
+                      <Check size={12} className="stroke-[3]" />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 
           {/* Trust bar — fixed, every message visible at once (replaces the old scrolling ticker) */}
-          <StaticTrustBar
-            items={[
-              "Licensed & Bonded in WA",
-              "22+ Years Serving Washington",
-              "Locally Owned & Operated",
-            ]}
-          />
         </section>
 
-        {/* Office Locations + Trust Badges.
-            Each office sits plainly on white; on hover it turns into a
-            liquid-glass card (.office-glass in index.css). No divider lines. */}
+        {/* Trust badges — directly under the hero (replaced the old trust strip) */}
         <section className="relative bg-white">
-          <div className="relative max-w-[860px] mx-auto px-6 sm:px-8 pt-14 md:pt-18">
-            <p data-reveal className="text-[#44781a] uppercase tracking-[0.18em] text-sm font-black text-center mb-10" style={bodyStyle}>
-              Local Office Locations
-            </p>
-
-            {/* Two office cards */}
-            <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
-              <div className="office-glass flex flex-col items-center gap-5 px-7 py-9 md:px-8 md:py-10 text-center">
-                <h3 className="text-[26px] font-bold text-[#2a2c2e]" style={headlineStyle}>North Office</h3>
-                <p className="text-[#3F4143]/80 text-[16px] leading-relaxed flex items-start gap-2 text-left" style={bodyStyle}>
-                  <MapPin size={15} aria-hidden="true" className="text-[#44781a] mt-1 shrink-0" />
-                  <a href="https://maps.google.com/?q=8695+Martin+Way+E+Unit+103+Lacey+WA+98516" target="_blank" rel="noopener noreferrer" className="hover:text-[#1f2a24]">
-                    8695 Martin Way E, Unit 103<br />Lacey, WA 98516
-                  </a>
-                </p>
-                <a href="tel:+13604561886" className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] hover:bg-[#7dac35] text-[#2b2d2f] px-7 py-3 uppercase tracking-wider text-[12px] font-black transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(141,189,66,0.35)] active:translate-y-0 active:shadow-none w-fit" style={bodyStyle}>
-                  <Phone size={13} aria-hidden="true" className="stroke-[3]" /> North: (360) 456-1886
-                </a>
-              </div>
-              <div className="office-glass flex flex-col items-center gap-5 px-7 py-9 md:px-8 md:py-10 text-center">
-                <h3 className="text-[26px] font-bold text-[#2a2c2e]" style={headlineStyle}>South Office</h3>
-                <p className="text-[#3F4143]/80 text-[16px] leading-relaxed flex items-start gap-2 text-left" style={bodyStyle}>
-                  <MapPin size={15} aria-hidden="true" className="text-[#44781a] mt-1 shrink-0" />
-                  <a href="https://maps.google.com/?q=1581+N.+National+Ave+Chehalis+WA+98532" target="_blank" rel="noopener noreferrer" className="hover:text-[#1f2a24]">
-                    1581 N. National Ave<br />Chehalis, WA 98532
-                  </a>
-                </p>
-                <a href="tel:+13603451015" className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] hover:bg-[#7dac35] text-[#2b2d2f] px-7 py-3 uppercase tracking-wider text-[12px] font-black transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(141,189,66,0.35)] active:translate-y-0 active:shadow-none w-fit" style={bodyStyle}>
-                  <Phone size={13} aria-hidden="true" className="stroke-[3]" /> South: (360) 345-1015
-                </a>
-              </div>
+          <div data-reveal className="max-w-[1240px] mx-auto px-6 py-8 md:py-10 flex flex-col items-center gap-5">
+            <div className="flex items-center justify-center gap-2 px-2">
+              <Clock size={15} aria-hidden="true" className="text-[#44781a] shrink-0" />
+              <span className="text-center text-[#3F4143]/80 uppercase tracking-[0.12em] sm:tracking-[0.18em] text-[12px] sm:text-[13px] font-extrabold" style={bodyStyle}>
+                24 Hours a Day · 7 Days a Week · 365 Days a Year
+              </span>
             </div>
-
-            {/* 24hr line + badges (no divider line above any more) */}
-            <div data-reveal className="mt-12 pb-12 flex flex-col items-center gap-8">
-              <div className="flex items-center justify-center gap-2 px-2">
-                <Clock size={15} aria-hidden="true" className="text-[#44781a] shrink-0" />
-                <span className="text-center text-[#3F4143]/75 uppercase tracking-[0.12em] sm:tracking-[0.18em] text-[12px] sm:text-[13px] font-extrabold" style={bodyStyle}>
-                  24 Hours a Day · 7 Days a Week · 365 Days a Year
-                </span>
-              </div>
-              <TrustBadges className="lg:w-[min(1120px,calc(100vw-4rem))] lg:self-start lg:relative lg:left-1/2 lg:-translate-x-1/2" />
-            </div>
+            <TrustBadges compact className="w-full max-w-[1120px]" />
           </div>
         </section>
 
-        {/* Services — dark showcase. Desktop: the five services as a fixed list on
-            the left; hovering or focusing one fades its job photo (shown whole,
-            never cropped) and a caption card with its description into the stage
-            on the right. Rows never resize, so nothing moves. Each row links to
-            its page. Phones and tablets: stacked photo cards. */}
-        <section id="services" className="bg-[#173d24] text-white">
-          <div className="max-w-[1240px] mx-auto px-6 py-20 md:py-24 lg:py-14 midh:py-12 short:py-8 lg:min-h-[calc(100svh-64px)] lg:flex lg:flex-col lg:justify-center">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              <div data-reveal className="lg:col-span-5">
+        {/* Services — dark section. Desktop: an expanding row of five photo
+            cards (see .svc-* in index.css). Phones: a swipeable row; tablets: a
+            two-column grid. */}
+        <section id="services" className="relative z-[2] bg-[#173d24] text-white">
+          <div className="max-w-[1240px] mx-auto px-6 py-20 md:py-24 lg:py-28 midh:py-20 short:py-14">
+            <div data-reveal className="lg:flex lg:items-end lg:justify-between lg:gap-12">
+              <div>
                 <h2 className="text-[38px] md:text-[52px] midh:text-[46px] short:text-[38px] leading-[1.04] font-bold" style={headlineStyle}>
                   What we restore
                 </h2>
@@ -952,134 +958,57 @@ export default function Home() {
                   documentation and the full rebuild, for homes and commercial
                   properties.
                 </p>
-
-                <ul className="hidden lg:block mt-9 midh:mt-7 short:mt-5 border-t border-white/12" style={bodyStyle}>
-                  {services.map((service, i) => {
-                    const open = i === activeService;
-                    return (
-                      <li key={service.title} className="border-b border-white/12">
-                        <Link
-                          href={service.href}
-                          onMouseEnter={() => previewService(i)}
-                          onMouseLeave={() => serviceHoverTimer.current && clearTimeout(serviceHoverTimer.current)}
-                          onFocus={() => previewService(i, 0)}
-                          aria-current={open ? "true" : undefined}
-                          className="group relative flex items-center gap-4 py-4 midh:py-3.5 short:py-3 pl-5 pr-4 transition-colors duration-300 hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#a9d468]"
-                        >
-                          {/* One highlight panel that glides from row to row */}
-                          {open && (
-                            <motion.span
-                              layoutId="service-highlight"
-                              aria-hidden="true"
-                              className="absolute inset-0 bg-white/[0.08]"
-                              transition={{ type: "spring", stiffness: 260, damping: 32, mass: 0.9 }}
-                            />
-                          )}
-                          <span
-                            className={`relative flex h-10 w-10 short:h-9 short:w-9 shrink-0 items-center justify-center border transition-all duration-500 ease-out ${
-                              open
-                                ? "border-[#8DBD42] bg-[#8DBD42] text-[#173d24]"
-                                : "border-white/20 text-white/65 group-hover:border-[#8DBD42]/70 group-hover:text-white"
-                            }`}
-                          >
-                            {service.icon}
-                          </span>
-                          <h3
-                            className={`relative flex-1 text-[21px] xl:text-[23px] short:text-[19px] leading-tight font-bold transition-all duration-500 ease-out ${
-                              open ? "text-white translate-x-1" : "text-white/55 group-hover:text-white/90 group-hover:translate-x-1"
-                            }`}
-                            style={headlineStyle}
-                          >
-                            {service.title}
-                          </h3>
-                          <ArrowRight
-                            size={18}
-                            aria-hidden="true"
-                            className={`relative shrink-0 transition-all duration-500 ease-out ${
-                              open ? "translate-x-0 text-[#a9d468] opacity-100" : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-60"
-                            }`}
-                          />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <a
-                  href="tel:+13604561886"
-                  className="btn-3d mt-9 midh:mt-7 short:mt-5 hidden lg:inline-flex items-center gap-2.5 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 short:py-3 text-[15px] font-bold transition-colors"
-                  style={bodyStyle}
-                >
-                  <Phone size={16} aria-hidden="true" /> Call 24/7 dispatch (360) 456-1886
-                </a>
               </div>
+              <a
+                href="tel:+13604561886"
+                className="btn-3d hidden lg:inline-flex shrink-0 items-center gap-2.5 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 short:py-3 text-[13px] font-bold transition-colors"
+                style={bodyStyle}
+              >
+                <Phone size={16} aria-hidden="true" /> Call 24/7 dispatch (360) 456-1886
+              </a>
+            </div>
 
-              {/* Photo stage */}
-              <div data-reveal style={{ animationDelay: "0.12s" }} className="hidden lg:block lg:col-span-7">
-                <div className="relative h-[min(640px,calc(100svh-64px-7rem))] min-h-[460px] overflow-hidden bg-[#173d24] border border-white/10 shadow-[0_30px_70px_rgba(0,0,0,0.35)]">
-                  {services.map((service, i) => (
-                    <div
-                      key={service.backdrop}
-                      aria-hidden={i !== activeService}
-                      className={`absolute inset-0 transition-opacity duration-[900ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
-                        i === activeService ? "opacity-100" : "opacity-0"
-                      }`}
-                    >
-                      <img
-                        src={service.backdrop}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        className="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-50"
-                      />
+            {/* Desktop: five service cards in a row (modelled on Framer's "Hover
+                Service Cards"). Each card shows its photo with the title and a
+                plus underneath; on hover or keyboard focus a short description and
+                link unfold below the photo. The other cards stay where they are,
+                and the row reserves room for the opened text so nothing below
+                jumps. Styles: .svc-* in index.css. */}
+            <ul data-reveal style={{ ...bodyStyle, animationDelay: "0.12s" }} className="svc-row hidden lg:grid mt-12 midh:mt-9 short:mt-7">
+              {services.map(service => (
+                <li key={service.title} className="svc-card">
+                  <Link href={service.href} className="svc-link">
+                    <span className="svc-media">
                       <img
                         src={service.backdrop}
                         alt={`${service.title} job by Heritage Restoration`}
                         loading="lazy"
                         decoding="async"
-                        className="absolute inset-0 h-full w-full object-contain"
+                        className="svc-img"
                       />
-                    </div>
-                  ))}
-                  <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#173d24]/80 to-transparent pointer-events-none" />
-
-                  {/* Caption: one white card that stays in place; the five services'
-                      text is stacked inside it (card sized to the longest) and only the
-                      text swaps — old fades out fast, new fades in just after. */}
-                  <div
-                    className="absolute left-6 bottom-6 right-6 xl:right-auto xl:w-[440px] grid bg-white text-[#1f2a24] p-6 short:p-5 shadow-[0_18px_40px_rgba(0,0,0,0.3)]"
-                    style={bodyStyle}
-                  >
-                    {services.map((service, i) => {
-                      const shown = i === activeService;
-                      return (
-                        <div
-                          key={service.title}
-                          aria-hidden={!shown}
-                          className={`[grid-area:1/1] self-start transition-[opacity,transform] ease-out ${
-                            shown
-                              ? "opacity-100 translate-y-0 duration-500 delay-150"
-                              : "opacity-0 translate-y-1.5 duration-200 pointer-events-none"
-                          }`}
-                        >
-                          <p className="text-[24px] short:text-[21px] leading-tight font-bold" style={headlineStyle}>
-                            {service.title}
-                          </p>
-                          <p className="mt-2 text-[15px] leading-relaxed text-[#3F4143]/80">{service.description}</p>
-                          <Link
-                            href={service.href}
-                            tabIndex={shown ? undefined : -1}
-                            className="mt-4 inline-flex items-center gap-2 text-[15px] font-bold text-[#173d24] border-b border-[#173d24]/30 pb-0.5 hover:border-[#173d24]"
-                          >
-                            View service <ArrowRight size={16} aria-hidden="true" />
-                          </Link>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
+                    </span>
+                    <span className="svc-panel">
+                      <span className="flex items-center justify-between gap-3">
+                        <h3 className="text-[18px] xl:text-[19px] leading-tight font-bold text-[#1f2a24]" style={headlineStyle}>
+                          {service.title}
+                        </h3>
+                        <span className="svc-plus" aria-hidden="true" />
+                      </span>
+                      <span className="svc-reveal">
+                        <span className="min-h-0 overflow-hidden">
+                          <span className="block pt-3 text-[14px] leading-relaxed text-[#3F4143]/80">
+                            {service.description}
+                          </span>
+                          <span className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-bold text-[#173d24]">
+                            View service <ArrowRight size={14} aria-hidden="true" className="svc-arrow" />
+                          </span>
+                        </span>
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
             {/* Phones: a swipeable row of cards. Tablets: two-column grid.
                 Photo and description are always shown. */}
@@ -1122,8 +1051,87 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Office Locations + Trust Badges.
+            Each office sits plainly on white; on hover it turns into a
+            liquid-glass card (.office-glass in index.css). No divider lines. */}
+        <section className="relative bg-white">
+          <div className="relative max-w-[860px] mx-auto px-6 sm:px-8 pt-20 md:pt-24 pb-16 md:pb-20">
+            <p data-reveal className="text-[#44781a] uppercase tracking-[0.18em] text-sm font-black text-center mb-10" style={bodyStyle}>
+              Local Office Locations
+            </p>
+
+            {/* Two office cards */}
+            <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+              <div className="office-glass flex flex-col items-center gap-5 px-7 py-9 md:px-8 md:py-10 text-center">
+                <h3 className="text-[26px] font-bold text-[#2a2c2e]" style={headlineStyle}>North Office</h3>
+                <p className="text-[#3F4143]/80 text-[16px] leading-relaxed flex items-start gap-2 text-left" style={bodyStyle}>
+                  <MapPin size={15} aria-hidden="true" className="text-[#44781a] mt-1 shrink-0" />
+                  <a href="https://maps.google.com/?q=8695+Martin+Way+E+Unit+103+Lacey+WA+98516" target="_blank" rel="noopener noreferrer" className="hover:text-[#1f2a24]">
+                    8695 Martin Way E, Unit 103<br />Lacey, WA 98516
+                  </a>
+                </p>
+                <a href="tel:+13604561886" className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] hover:bg-[#7dac35] text-[#2b2d2f] px-7 py-3 uppercase tracking-wider text-[12px] font-black transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(141,189,66,0.35)] active:translate-y-0 active:shadow-none w-fit" style={bodyStyle}>
+                  <Phone size={13} aria-hidden="true" className="stroke-[3]" /> North: (360) 456-1886
+                </a>
+              </div>
+              <div className="office-glass flex flex-col items-center gap-5 px-7 py-9 md:px-8 md:py-10 text-center">
+                <h3 className="text-[26px] font-bold text-[#2a2c2e]" style={headlineStyle}>South Office</h3>
+                <p className="text-[#3F4143]/80 text-[16px] leading-relaxed flex items-start gap-2 text-left" style={bodyStyle}>
+                  <MapPin size={15} aria-hidden="true" className="text-[#44781a] mt-1 shrink-0" />
+                  <a href="https://maps.google.com/?q=1581+N.+National+Ave+Chehalis+WA+98532" target="_blank" rel="noopener noreferrer" className="hover:text-[#1f2a24]">
+                    1581 N. National Ave<br />Chehalis, WA 98532
+                  </a>
+                </p>
+                <a href="tel:+13603451015" className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] hover:bg-[#7dac35] text-[#2b2d2f] px-7 py-3 uppercase tracking-wider text-[12px] font-black transition-all duration-200 hover:-translate-y-[2px] hover:shadow-[0_6px_18px_rgba(141,189,66,0.35)] active:translate-y-0 active:shadow-none w-fit" style={bodyStyle}>
+                  <Phone size={13} aria-hidden="true" className="stroke-[3]" /> South: (360) 345-1015
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* Our promise — statement + rotating before/after deck of past projects */}
+        <section id="promise" className="bg-[#F7F5F0] py-20 md:py-28 lg:py-16 midh:py-14 short:py-10">
+          <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div data-reveal className="lg:col-span-6">
+              <h2 className="text-[34px] md:text-[48px] short:text-[40px] leading-[1.06] font-bold text-[#1f2a24]" style={headlineStyle}>
+                We are not just technicians. We are your neighbors.
+              </h2>
+              <p className="mt-6 text-[17px] leading-relaxed text-[#3F4143]/80 max-w-[56ch]" style={bodyStyle}>
+                We are proudly local and homeowner focused. When you call
+                Heritage, you are not getting an out-of-town franchise. You are
+                getting a team that lives in this community and stands behind
+                every repair decision.
+              </p>
+              <blockquote className="mt-8 short:mt-6 text-[20px] md:text-[22px] short:text-[19px] leading-[1.45] text-[#1f2a24] max-w-[46ch]" style={headlineStyle}>
+                Most importantly, we are advocates for you. Our priority is
+                protecting your home and your best interests, not the insurance
+                company.
+              </blockquote>
+              <div className="mt-10 short:mt-7 flex flex-wrap gap-4" style={bodyStyle}>
+                <a
+                  href="tel:+13604561886"
+                  className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 text-[14px] font-bold transition-colors"
+                >
+                  <Phone size={15} aria-hidden="true" /> Start your recovery
+                </a>
+                <Link
+                  href="/contact"
+                  className="btn-3d inline-flex items-center gap-2 border border-[#173d24]/30 hover:border-[#173d24] text-[#173d24] px-7 py-4 text-[14px] font-bold transition-colors"
+                >
+                  Request an assessment
+                </Link>
+              </div>
+            </div>
+            <div data-reveal style={{ animationDelay: "0.12s" }} className="lg:col-span-6">
+              <ProjectDeck />
+            </div>
+          </div>
+        </section>
+
         {/* Homes & businesses — two solid-colour panels, each fully clickable */}
-        <section className="bg-white py-14 md:py-20">
+        <section className="bg-white py-16 md:py-24">
           <div data-reveal-stagger className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6" style={bodyStyle}>
             {[
               {
@@ -1172,235 +1180,21 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Our promise — statement + rotating before/after deck of past projects */}
-        <section id="promise" className="bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_14%,#F7F5F0_86%,#FFFFFF_100%)] py-20 md:py-28 lg:py-16 midh:py-14 short:py-10">
-          <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-            <div data-reveal className="lg:col-span-6">
-              <h2 className="text-[34px] md:text-[48px] short:text-[40px] leading-[1.06] font-bold text-[#1f2a24]" style={headlineStyle}>
-                We are not just technicians. We are your neighbors.
-              </h2>
-              <p className="mt-6 text-[17px] leading-relaxed text-[#3F4143]/80 max-w-[56ch]" style={bodyStyle}>
-                We are proudly local and homeowner focused. When you call
-                Heritage, you are not getting an out-of-town franchise. You are
-                getting a team that lives in this community and stands behind
-                every repair decision.
-              </p>
-              <blockquote className="mt-8 short:mt-6 text-[20px] md:text-[22px] short:text-[19px] leading-[1.45] text-[#1f2a24] max-w-[46ch]" style={headlineStyle}>
-                Most importantly, we are advocates for you. Our priority is
-                protecting your home and your best interests, not the insurance
-                company.
-              </blockquote>
-              <div className="mt-10 short:mt-7 flex flex-wrap gap-4" style={bodyStyle}>
-                <a
-                  href="tel:+13604561886"
-                  className="btn-3d inline-flex items-center gap-2 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 text-[14px] font-bold transition-colors"
-                >
-                  <Phone size={15} aria-hidden="true" /> Start your recovery
-                </a>
-                <Link
-                  href="/contact"
-                  className="btn-3d inline-flex items-center gap-2 border border-[#173d24]/30 hover:border-[#173d24] text-[#173d24] px-7 py-4 text-[14px] font-bold transition-colors"
-                >
-                  Request an assessment
-                </Link>
-              </div>
-            </div>
-            <div data-reveal style={{ animationDelay: "0.12s" }} className="lg:col-span-6">
-              <ProjectDeck />
-            </div>
-          </div>
-        </section>
-
-        {/* Process — the eight steps are a real sequence, so they read as a numbered
-            stepper with a progress line. Desktop: the section is ~3 screens tall
-            and its content stays pinned while you scroll, advancing one step per
-            stretch of scroll; hover, focus or click also picks a step. All eight
-            detail panels share one grid cell, so switching only cross-fades.
-            Phones: a vertical timeline whose steps slide in as they scroll into
-            view; tap a step to open it. */}
-        <section
+        {/* Process — the eight steps, in the same layout as "The Journey" on the
+            Fire page (shared component): step list pinned on the left that
+            lights up as each step scrolls past; every step shown in full. */}
+        <RestorationJourney
           id="process"
-          ref={processRef}
-          className="py-20 md:py-24 lg:py-0 lg:h-[330svh] bg-white text-[#3F4143]"
-        >
-          <div className="max-w-[1200px] mx-auto px-6 lg:sticky lg:top-16 lg:h-[calc(100svh-64px)] lg:flex lg:flex-col lg:justify-center">
-            <div data-reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
-              <h2
-                className="lg:col-span-8 text-[36px] md:text-[48px] short:text-[36px] text-[#1f2a24] font-bold leading-[1.05]"
-                style={headlineStyle}
-              >
-                What happens after you call.
-              </h2>
-              <p
-                className="lg:col-span-4 text-[16.5px] short:text-[15px] leading-relaxed short:leading-snug text-[#3F4143]/80"
-                style={bodyStyle}
-              >
-                Eight steps from the day of the loss to the warranty handover,
-                with one team and one point of contact the whole way through.
-              </p>
-            </div>
-
-            {/* DESKTOP — stepper + detail panel */}
-            <div className="hidden lg:block mt-12 midh:mt-10 short:mt-6" style={bodyStyle}>
-              <ol className="relative grid grid-cols-8">
-                <span aria-hidden="true" className="absolute top-[21px] left-[6.25%] right-[6.25%] h-[2px] bg-[#173d24]/12" />
-                <span
-                  aria-hidden="true"
-                  className="absolute top-[21px] left-[6.25%] h-[2px] bg-[#8DBD42] transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={{ width: `${activeStep * 12.5}%` }}
-                />
-                {process.map((step, idx) => {
-                  const isActive = activeStep === idx;
-                  const isDone = idx < activeStep;
-                  return (
-                    <li key={step.number} className="relative">
-                      <button
-                        type="button"
-                        onMouseEnter={() => setActiveStep(idx)}
-                        onFocus={() => setActiveStep(idx)}
-                        onClick={() => setActiveStep(idx)}
-                        aria-pressed={isActive}
-                        className="group flex w-full flex-col items-center px-2 text-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#44781a]"
-                      >
-                        <span
-                          className={`relative flex h-11 w-11 items-center justify-center border-2 text-[16px] font-bold transition-all duration-500 ${
-                            isActive
-                              ? "border-[#173d24] bg-[#173d24] text-white shadow-[0_0_0_6px_rgba(141,189,66,0.25)]"
-                              : isDone
-                                ? "border-[#8DBD42] bg-[#8DBD42] text-[#173d24]"
-                                : "border-[#173d24]/20 bg-white text-[#3F4143]/80 group-hover:border-[#8DBD42] group-hover:text-[#173d24]"
-                          }`}
-                        >
-                          {idx + 1}
-                        </span>
-                        <span
-                          className={`mt-4 short:mt-3 text-[13.5px] xl:text-[14px] short:text-[13px] leading-snug font-semibold transition-colors duration-300 ${
-                            isActive ? "text-[#1f2a24]" : "text-[#3F4143]/80 group-hover:text-[#1f2a24]"
-                          }`}
-                        >
-                          {step.title}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-
-              <div className="mt-10 midh:mt-8 short:mt-5 grid border border-[#E6E1D7] bg-[#FAF9F6]">
-                {process.map((step, idx) => {
-                  const shown = activeStep === idx;
-                  return (
-                    <div
-                      key={step.number}
-                      aria-hidden={!shown}
-                      className={`[grid-area:1/1] grid grid-cols-12 gap-10 short:gap-7 p-9 midh:p-8 short:p-6 transition-opacity ease-out ${
-                        shown ? "opacity-100 duration-500 delay-100" : "opacity-0 duration-200 pointer-events-none"
-                      }`}
-                    >
-                      <div className="col-span-4">
-                        <p className="text-[15px] font-semibold text-[#44781a]">
-                          Step {idx + 1} of {process.length}
-                        </p>
-                        <h3 className="mt-2 text-[28px] xl:text-[30px] leading-[1.12] font-bold text-[#1f2a24]" style={headlineStyle}>
-                          {step.title}
-                        </h3>
-                      </div>
-                      <div className="col-span-8 grid grid-cols-2 content-start gap-x-10 short:gap-x-7 gap-y-7 short:gap-y-5 border-l border-[#E6E1D7] pl-10 short:pl-7">
-                        {step.items.map(item => (
-                          <div key={item.label}>
-                            <p className="flex items-center gap-2 text-[15px] font-bold text-[#1f2a24]">
-                              <Check size={16} strokeWidth={3} aria-hidden="true" className="shrink-0 text-[#44781a]" />
-                              {item.label}
-                            </p>
-                            <p className="mt-2 text-[15px] leading-relaxed text-[#3F4143]/80">{item.text}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* MOBILE — vertical timeline; tap a step to open it */}
-            <ol className="lg:hidden relative mt-10" style={bodyStyle}>
-              <span aria-hidden="true" className="absolute left-[21px] top-3 bottom-3 w-[2px] bg-[#173d24]/12" />
-              {process.map((step, idx) => {
-                const isActive = activeStep === idx;
-                const isDone = idx < activeStep;
-                return (
-                  <motion.li
-                    key={step.number}
-                    className="relative pl-16 pb-5 last:pb-0"
-                    initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActiveStep(idx)}
-                      aria-expanded={isActive}
-                      className="flex w-full items-start gap-3 text-left"
-                    >
-                      <span
-                        className={`absolute left-0 top-0 flex h-11 w-11 items-center justify-center border-2 text-[16px] font-bold transition-colors duration-300 ${
-                          isActive
-                            ? "border-[#173d24] bg-[#173d24] text-white"
-                            : isDone
-                              ? "border-[#8DBD42] bg-[#8DBD42] text-[#173d24]"
-                              : "border-[#173d24]/20 bg-white text-[#3F4143]/60"
-                        }`}
-                      >
-                        {idx + 1}
-                      </span>
-                      <span
-                        className={`flex-1 pt-2 text-[18px] leading-snug font-bold ${isActive ? "text-[#1f2a24]" : "text-[#3F4143]/75"}`}
-                        style={headlineStyle}
-                      >
-                        {step.title}
-                      </span>
-                      <ChevronDown
-                        size={18}
-                        aria-hidden="true"
-                        className={`mt-3 shrink-0 text-[#44781a] transition-transform duration-300 ${isActive ? "rotate-180" : ""}`}
-                      />
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {isActive && (
-                        <motion.div
-                          key="content"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                          className="overflow-hidden"
-                        >
-                          <div className="mt-4 space-y-4 bg-[#FAF9F6] border border-[#E6E1D7] p-5">
-                            {step.items.map(item => (
-                              <div key={item.label}>
-                                <p className="flex items-center gap-2 text-[14.5px] font-bold text-[#1f2a24]">
-                                  <Check size={15} strokeWidth={3} aria-hidden="true" className="shrink-0 text-[#44781a]" />
-                                  {item.label}
-                                </p>
-                                <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#3F4143]/80">{item.text}</p>
-                              </div>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.li>
-                );
-              })}
-            </ol>
-          </div>
-        </section>
+          steps={process.map(p => ({ step: String(Number(p.number)), title: p.title, items: p.items }))}
+          title="What happens after you call."
+          intro="Eight steps from the day of the loss to the warranty handover, with one team and one point of contact the whole way through."
+          className="bg-[#F7F5F0]"
+        />
 
         {/* Case Study / Proven Results Section */}
         <section
           id="case-study"
-          className="py-20 md:py-28 text-[#3F4143] relative overflow-hidden bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_14%,#F7F5F0_86%,#FFFFFF_100%)]"
+          className="py-20 md:py-28 text-[#3F4143] relative overflow-hidden bg-white"
         >
           <div data-reveal className="max-w-[1200px] mx-auto px-6 relative z-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 mb-10 md:mb-12">
@@ -1500,7 +1294,7 @@ export default function Home() {
             which one is featured), the next two as smaller cards, and the
             commercial client list beside them. Featured quotes are stacked in one
             grid cell and cross-fade, so the panel never changes size. */}
-        <section id="testimonials" className="py-20 md:py-24 lg:py-20 bg-white text-[#3F4143]">
+        <section id="testimonials" className="py-20 md:py-28 bg-white text-[#3F4143] border-t border-[#173d24]/10">
           <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16" style={bodyStyle}>
             <div data-reveal className="lg:col-span-4">
               <h2 className="text-[36px] md:text-[46px] text-[#1f2a24] font-bold leading-[1.06]" style={headlineStyle}>
@@ -1623,7 +1417,7 @@ export default function Home() {
         </section>
 
         {/* Bottom CTA + Contact Form */}
-        <section id="home-contact" className="bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_22%)] py-20 md:py-28">
+        <section id="home-contact" className="bg-[#F7F5F0] py-20 md:py-28">
           <div className="max-w-[1200px] mx-auto px-6">
             <FadeUp>
               <div data-reveal-stagger className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">

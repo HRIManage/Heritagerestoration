@@ -3,6 +3,8 @@
  * Covers: LocalBusiness, Service, FAQPage, BreadcrumbList, Article schemas
  */
 
+import { pickVariant } from "./data/locations";
+
 export const BASE_URL = "https://www.firewaterstorm.com";
 
 // ─── Business Schema (inject on every page) ─────────────────────────────────
@@ -266,60 +268,125 @@ export const COMMERCIAL_SERVICE_SCHEMA = buildServiceSchema(
 );
 
 // ─── Location (city) landing page schema ────────────────────────────────────
-/**
- * Builds a JSON-LD @graph for a city service-area page: the four core Services with areaServed = City, a
- * BreadcrumbList, and a FAQPage. Returned as a single object ready to JSON
- * stringify into one <script type="application/ld+json">.
- */
-export const buildLocationSchema = (city: {
+type LocationSchemaCity = {
   name: string;
   full: string;
   county: string;
   slug: string;
   lat: number;
   lng: number;
-}) => {
+  zips: string[];
+  nearby: string[];
+};
+type LocationSchemaOffice = {
+  key: "North" | "South";
+  town: string;
+  street: string;
+  postalCode: string;
+  phone: string;
+  tel: string;
+  lat: number;
+  lng: number;
+};
+
+const DISPATCH_DISPLAY = "(360) 456-1886";
+
+/** "Lacey, Tumwater and Yelm" */
+const joinList = (items: string[]) =>
+  items.length <= 1
+    ? items.join("")
+    : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+/** "North office in Lacey" — wording shared by the page and the FAQ text. */
+export const officeLabel = (office: LocationSchemaOffice) =>
+  `${office.key === "North" ? "North" : "South"} office in ${office.town}`;
+
+/**
+ * Builds a JSON-LD @graph for a city service-area page: the office that serves
+ * the city (LocalBusiness, linked to the main business), the four core
+ * Services with areaServed = the city, a BreadcrumbList and a FAQPage built
+ * from the same getLocalFaqs() text the page shows, so the two never drift.
+ */
+export const buildLocationSchema = (
+  city: LocationSchemaCity,
+  office: LocationSchemaOffice
+) => {
   const url = `${BASE_URL}/service-area/${city.slug}`;
   const cityNode = {
     "@type": "City",
-    name: city.name,
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: city.name,
-      addressRegion: "WA",
-      addressCountry: "US",
+    name: `${city.name}, WA`,
+    containedInPlace: {
+      "@type": "AdministrativeArea",
+      name: `${city.county}, Washington`,
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: city.lat,
+      longitude: city.lng,
     },
   };
+  const officeId = `${BASE_URL}/#office-${office.town.toLowerCase()}`;
 
   const services = [
-    {
-      name: `Fire Damage Restoration in ${city.name}, WA`,
-      path: "/services/fire-restoration",
-    },
-    {
-      name: `Water Damage Restoration in ${city.name}, WA`,
-      path: "/services/water-restoration",
-    },
-    {
-      name: `Storm Damage Recovery in ${city.name}, WA`,
-      path: "/services/storm-recovery",
-    },
-    {
-      name: `Contents Pack-Out & Cleaning in ${city.name}, WA`,
-      path: "/services/contents-services",
-    },
+    { name: "Fire Damage Restoration", path: "/services/fire-restoration" },
+    { name: "Water Damage Restoration", path: "/services/water-restoration" },
+    { name: "Storm Damage Recovery", path: "/services/storm-recovery" },
+    { name: "Contents Pack-Out & Cleaning", path: "/services/contents-services" },
+    { name: "Commercial Restoration", path: "/commercial" },
   ];
 
   return {
     "@context": "https://schema.org",
     "@graph": [
+      {
+        "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
+        "@id": officeId,
+        name: "Heritage Restoration",
+        description: `Heritage Restoration's ${office.key} office in ${office.town}, WA, serving ${city.full} and ${city.county}.`,
+        parentOrganization: { "@id": `${BASE_URL}/#business` },
+        url: BASE_URL,
+        telephone: office.tel.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "+1-$1-$2-$3"),
+        email: "office@firewaterstorm.com",
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: office.street,
+          addressLocality: office.town,
+          addressRegion: "WA",
+          postalCode: office.postalCode,
+          addressCountry: "US",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: office.lat,
+          longitude: office.lng,
+        },
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+        areaServed: [
+          cityNode,
+          { "@type": "AdministrativeArea", name: `${city.county}, Washington` },
+          { "@type": "State", name: "Washington" },
+        ],
+      },
       ...services.map(s => ({
         "@type": "Service",
-        name: s.name,
-        url: `${BASE_URL}${s.path}`,
+        "@id": `${url}#service-${s.path.split("/").pop()}`,
+        name: `${s.name} in ${city.name}, WA`,
         serviceType: s.name,
-        // The real business (index.html), not a separate per-city copy.
-        provider: { "@id": `${BASE_URL}/#business` },
+        url: `${BASE_URL}${s.path}`,
+        provider: { "@id": officeId },
         areaServed: cityNode,
       })),
       buildBreadcrumbSchema([
@@ -327,38 +394,72 @@ export const buildLocationSchema = (city: {
         { name: "Service Areas", url: "/service-areas" },
         { name: city.full, url: `/service-area/${city.slug}` },
       ]),
-      buildFAQSchema(getLocalFaqs(city)),
-    ],
+      { ...buildFAQSchema(getLocalFaqs(city, office)), "@id": `${url}#faq` },
+    ].map(node => {
+      // nodes inside @graph don't repeat @context
+      const { ["@context"]: _ctx, ...rest } = node as Record<string, unknown>;
+      return rest;
+    }),
   };
 };
 
-// ─── Dynamic localized FAQ items (plain text only — no JSX) ───────────────────
-export const getLocalFaqs = (city: { name: string; full: string; county: string }) => [
-  {
-    question: `How quickly can you respond to a property emergency in ${city.name} or surrounding ${city.county}?`,
-    answer: `We guarantee a fast emergency response time of 60 minutes or less in ${city.name} and across ${city.county}. Our disaster restoration crews are on standby 24/7, 365 days a year, including nights, weekends, and holidays.`,
-  },
-  {
-    question: `What should I do immediately after discovering water, fire, or storm damage at my ${city.name} property?`,
-    answer: `First, ensure the safety of everyone in your ${city.name} home or business. Shut off main utilities if safe. Avoid electrical hazards and photograph all damage for insurance. Do not attempt DIY cleanup of soot or water, as it can worsen the damage. Call our emergency line immediately.`,
-  },
-  {
-    question: `Do you provide emergency board-up services in ${city.name} on weekends and holidays?`,
-    answer: `Yes, our local teams operate with zero days off, including all major holidays. Through our 1-800-BOARDUP division, we provide rapid structural security, commercial roof tarping, and window/door board-ups 24/7 in ${city.name} and the surrounding area.`,
-  },
-  {
-    question: `How quickly can water damage lead to toxic mold growth in ${city.name}?`,
-    answer: `Mold spores can activate and begin colonizing damp organic materials within 24 to 48 hours of initial water exposure. Professional structural drying must begin immediately in ${city.name} to prevent toxic indoor air quality issues.`,
-  },
-  {
-    question: `Do you offer direct billing to my insurance company for ${city.name} restoration claims?`,
-    answer: `Yes. We handle direct insurance billing for all qualifying restoration projects in ${city.name}. We prepare detailed Xactimate estimates, coordinate directly with your insurance adjuster, and bill your carrier so you only have to pay your deductible.`,
-  },
-  {
-    question: `Are your property restoration technicians in the ${city.name} area licensed and certified?`,
-    answer: `Yes. We are a fully licensed, bonded, and insured general contractor in Washington State. Every field technician serving ${city.name} is IICRC-certified in water damage mitigation, fire/smoke cleanup, or mold remediation.`,
-  },
-];
+// ─── City FAQ (plain text only — no JSX) ─────────────────────────────────────
+/**
+ * The FAQ shown on each city page AND serialised into its FAQPage JSON-LD
+ * (5 questions). The response-time and insurance answers keep the site's
+ * existing approved wording word for word — don't change them without Ben's
+ * sign-off. The other questions rotate phrasing per city (pickVariant) so
+ * neighbouring pages don't read as duplicates.
+ */
+export const getLocalFaqs = (
+  city: LocationSchemaCity,
+  office: LocationSchemaOffice
+) => {
+  let n = 0;
+  const v = <T,>(o: [T, T, T]) => pickVariant(city.slug, o, `${n++}`);
+  const officeLine =
+    office.key === "North"
+      ? `${city.name} is served by our ${officeLabel(office)} at ${office.street}, ${office.town}, WA ${office.postalCode}. Call ${DISPATCH_DISPLAY}, answered 24/7.`
+      : `${city.name} is served by our ${officeLabel(office)} at ${office.street}, ${office.town}, WA ${office.postalCode}. Call the South office at ${office.phone}, or our 24/7 dispatch line at ${DISPATCH_DISPLAY}.`;
+  const zipLine = city.zips.length
+    ? ` ZIP codes we serve in ${city.name} include ${joinList(city.zips)}.`
+    : "";
+
+  return [
+    {
+      question: v([
+        `Does Heritage Restoration serve ${city.full}?`,
+        `Which Heritage Restoration office covers ${city.name}?`,
+        `Is there a restoration company near me in ${city.name}, WA?`,
+      ]),
+      answer: `Yes. Heritage Restoration provides 24/7 fire, water and storm damage restoration in ${city.name} and across ${city.county}. ${officeLine}`,
+    },
+    {
+      question: v([
+        `What restoration services do you offer in ${city.name}?`,
+        `What kinds of damage do you repair in ${city.name}?`,
+        `Which services are available to ${city.name} homes and businesses?`,
+      ]),
+      answer: `In ${city.name} we handle fire and smoke damage restoration, water damage restoration, storm damage recovery, contents pack-out, cleaning and storage, and commercial restoration, through to the rebuild. We work with your insurance company directly.`,
+    },
+    {
+      question: `How quickly can you respond to a property emergency in ${city.name} or surrounding ${city.county}?`,
+      answer: `We guarantee a fast emergency response time of 60 minutes or less in ${city.name} and across ${city.county}. Our disaster restoration crews are on standby 24/7, 365 days a year, including nights, weekends, and holidays.`,
+    },
+    {
+      question: `Do you offer direct billing to my insurance company for ${city.name} restoration claims?`,
+      answer: `Yes. We handle direct insurance billing for all qualifying restoration projects in ${city.name}. We prepare detailed Xactimate estimates, coordinate directly with your insurance adjuster, and bill your carrier so you only have to pay your deductible.`,
+    },
+    {
+      question: v([
+        `Which areas near ${city.name} do you also serve?`,
+        `Do you also cover communities around ${city.name}?`,
+        `What other towns near ${city.name} do you serve?`,
+      ]),
+      answer: `We also serve ${joinList(city.nearby)} and the rest of ${city.county}.${zipLine}`,
+    },
+  ];
+};
 
 // ─── FAQ items for JSON-LD (plain text only — no JSX) ───────────────────────
 export const FAQ_SCHEMA_ITEMS = [

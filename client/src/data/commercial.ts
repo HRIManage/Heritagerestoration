@@ -253,5 +253,4 @@ export const COMMERCIAL_STATS = [
   { value: "2004", label: "Locally owned since" },
   { value: "24/7", label: "Dispatch answers" },
   { value: "60 min", label: "On site after dispatch" },
-  { value: "5 yr", label: "Workmanship warranty" },
 ];

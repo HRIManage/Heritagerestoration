@@ -9,7 +9,7 @@ import Section from "@/components/ui/Section";
 import Container from "@/components/ui/Container";
 import { FIRE_SERVICE_SCHEMA, buildBreadcrumbSchema } from "@/seo";
 
-type JourneyStep = { step: string; title: string; items: { label: string; text: string }[] };
+import RestorationJourney, { type JourneyStep } from "@/components/RestorationJourney";
 
 const JOURNEY_STEPS: JourneyStep[] = [
                   {
@@ -130,120 +130,6 @@ const JOURNEY_STEPS: JourneyStep[] = [
                   },
                 ];
 
-/**
- * "The Journey: Our Restoration Steps" - one clear top-to-bottom sequence.
- * Desktop: the step list sits pinned on the left and lights up as each step
- * scrolls past; clicking a title jumps to it. Phones: a single numbered
- * column. Every step's text is shown in full; nothing is hidden behind hover.
- */
-function RestorationJourney() {
-  const [active, setActive] = useState(0);
-  const stepRefs = useRef<(HTMLLIElement | null)[]>([]);
-
-  useEffect(() => {
-    const els = stepRefs.current.filter(Boolean) as HTMLLIElement[];
-    if (!els.length || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index));
-        });
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    );
-    els.forEach(el => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  const jumpTo = (i: number) => {
-    const el = stepRefs.current[i];
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 160;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
-
-  return (
-    <section className="bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_10%,#F7F5F0_90%,#FFFFFF_100%)] py-20 md:py-28">
-      <div className="mx-auto max-w-[1200px] px-6">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-          {/* intro + step index */}
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-[150px]">
-              <p className="text-[15px] font-semibold text-[#44781a]">The Journey</p>
-              <h2 className="mt-3 font-serif text-[34px] font-bold leading-[1.08] text-[#1f2a24] md:text-[44px]">
-                Our Restoration Steps
-              </h2>
-              <ol className="mt-8 hidden space-y-1 lg:block">
-                {JOURNEY_STEPS.map((s, i) => {
-                  const on = i === active;
-                  return (
-                    <li key={s.step}>
-                      <button
-                        type="button"
-                        onClick={() => jumpTo(i)}
-                        aria-current={on ? "step" : undefined}
-                        className={`relative flex w-full items-baseline gap-3 px-3 py-2 text-left text-[14.5px] leading-snug transition-colors duration-300 ${
-                          on ? "bg-white text-[#173d24] shadow-[0_4px_14px_rgba(23,61,36,0.08)]" : "text-[#3F4143]/80 hover:text-[#173d24]"
-                        }`}
-                      >
-                        <span className={`font-serif text-[13px] tabular-nums ${on ? "text-[#44781a]" : "text-[#3F4143]/80"}`}>
-                          {s.step.padStart(2, "0")}
-                        </span>
-                        <span className={on ? "font-bold" : "font-medium"}>{s.title}</span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
-
-          {/* steps */}
-          <ol className="relative lg:col-span-8">
-            {/* connecting rail behind the numbers */}
-            <span aria-hidden="true" className="absolute bottom-8 left-[23px] top-8 w-px bg-[#173d24]/15 md:left-[27px]" />
-            {JOURNEY_STEPS.map((s, i) => {
-              const on = i === active;
-              return (
-                <li
-                  key={s.step}
-                  ref={el => { stepRefs.current[i] = el; }}
-                  data-index={i}
-                  className="relative grid grid-cols-[48px_1fr] gap-5 pb-12 last:pb-0 md:grid-cols-[56px_1fr] md:gap-8"
-                >
-                  <span
-                    className={`relative z-10 grid h-12 w-12 place-items-center font-serif text-[18px] font-bold transition-colors duration-500 md:h-14 md:w-14 md:text-[20px] ${
-                      on ? "bg-[#173d24] text-[#8DBD42]" : "bg-white text-[#173d24] shadow-[0_0_0_1px_rgba(23,61,36,0.15)]"
-                    }`}
-                  >
-                    {s.step}
-                  </span>
-                  <div className="pt-1.5 md:pt-2.5">
-                    <h3 className="font-serif text-[22px] font-bold leading-snug text-[#1f2a24] md:text-[25px]">
-                      {s.title}
-                    </h3>
-                    <div className={`mt-5 grid gap-px bg-[#E6E1D7] ${s.items.length > 1 ? "sm:grid-cols-2" : ""}`}>
-                      {s.items.map((sub, k) => (
-                        <div
-                          key={sub.label}
-                          className={`bg-white p-5 md:p-6 ${s.items.length === 3 && k === 2 ? "sm:col-span-2" : ""}`}
-                        >
-                          <p className="text-[15px] font-bold text-[#173d24]">{sub.label}</p>
-                          <p className="mt-2 text-[15px] leading-relaxed text-[#3F4143]/80">{sub.text}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function FireRestoration() {
   const services = [
     {
@@ -316,20 +202,12 @@ export default function FireRestoration() {
           <img
             src="/photo/Monnett Fire Before.jpg"
             alt="Fire damage restoration scene"
-            className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.75]"
+            className="absolute inset-0 h-full w-full object-cover object-center hero-photo"
           />
           {/* Dark green wash — heavier on left, fades right */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to right, rgba(23,61,36,0.92) 0%, rgba(23,61,36,0.88) 40%, rgba(23,61,36,0.6) 62%, rgba(23,61,36,0.15) 100%)",
-            }}
-          />
+          <div className="absolute inset-0 hero-shade" />
           {/* Bottom vignette */}
-          <div className="absolute inset-0 bg-[#173d24]/70 lg:hidden" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#173d24]/40 via-transparent to-transparent" />
-
+          
           <div className="relative z-10 grid lg:grid-cols-12 min-h-[380px] md:min-h-[480px] lg:min-h-[calc(100svh-132px)]">
             <div className="lg:col-span-7 flex flex-col justify-center px-6 py-10 md:py-16 max-w-[720px] mx-auto lg:mx-0 lg:pl-16">
               <FadeIn className="space-y-6" direction="up">
@@ -423,7 +301,7 @@ export default function FireRestoration() {
           </Container>
         </Section>
 
-        <RestorationJourney />
+        <RestorationJourney id="restoration-steps" steps={JOURNEY_STEPS} eyebrow="The Journey" title="Our Restoration Steps" />
 
         {/* Why Choose Us & Stats Block */}
         <Section bg="none" className="border-t border-gray-100">

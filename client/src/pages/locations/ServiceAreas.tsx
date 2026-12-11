@@ -6,9 +6,8 @@ import PageCTA from "@/components/PageCTA";
 import Layout from "@/components/layout/Layout";
 import { LOCATIONS, NORTH_OFFICE, SOUTH_OFFICE } from "@/data/locations";
 import { BASE_URL, buildBreadcrumbSchema } from "@/seo";
-import ServiceHeader from "@/components/ui/ServiceHeader";
 import TrustBadges from "@/components/TrustBadges";
-import StaticTrustBar from "@/components/StaticTrustBar";
+import FadeIn from "@/components/ui/FadeIn";
 import ServiceAreaMap from "@/components/ServiceAreaMap";
 
 const HERO_IMAGE = "/photo/hero-new.jpg";
@@ -23,7 +22,7 @@ export default function ServiceAreas() {
   const pageTitle =
     "Service Areas in Western Washington | Heritage Restoration";
   const metaDescription =
-    "Fire, water & storm damage restoration in 23 cities along the I-5 corridor, from Chehalis to Tacoma. 24/7 emergency response, IICRC certified.";
+    `Fire, water & storm damage restoration in ${LOCATIONS.length} cities along the I-5 corridor, from Chehalis to Tacoma. Offices in Lacey and Chehalis. 24/7 emergency response, IICRC certified.`;
 
   const serviceLocations = LOCATIONS;
   const north = serviceLocations.filter(l => l.office === "North");
@@ -116,40 +115,89 @@ export default function ServiceAreas() {
       </Helmet>
 
       <div className="bg-white pt-[120px] sm:pt-[116px] lg:pt-[132px]">
-        <ServiceHeader
-          title="Areas We Serve"
-          subtitle="Western Washington"
-          heroImg={HERO_IMAGE}
-        />
+        {/* Hero */}
+        <section className="relative overflow-hidden text-white min-h-[420px] md:min-h-[500px] lg:min-h-[calc(100svh-232px)]">
+          <img
+            src={HERO_IMAGE}
+            alt="Heritage Restoration crew at work in Western Washington"
+            fetchPriority="high"
+            decoding="async"
+            className="hero-photo absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div className="hero-shade absolute inset-0" />
+          <div className="relative z-10 mx-auto flex min-h-[420px] w-full max-w-[1200px] items-center px-6 py-12 md:min-h-[500px] md:py-16 lg:min-h-[calc(100svh-232px)]">
+            <FadeIn direction="up" className="max-w-[720px]">
+              <nav aria-label="Breadcrumb" className="mb-6 text-[14px] text-white/80">
+                <ol className="flex flex-wrap items-center gap-x-2">
+                  <li><Link href="/" className="text-[#a9d468] hover:underline">Home</Link></li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page">Service Areas</li>
+                </ol>
+              </nav>
+              <p className="flex items-center gap-2.5 text-[12px] font-bold uppercase tracking-[0.22em] text-[#a9d468]">
+                <span className="h-px w-8 bg-[#8DBD42]" />
+                Western Washington · 24/7
+              </p>
+              <h1 className="mt-5 font-serif text-[36px] font-bold leading-[1.08] sm:text-[46px] lg:text-[60px]">
+                Areas We Serve
+              </h1>
+              <p className="mt-6 max-w-[70ch] text-[16px] leading-relaxed text-white/90 md:text-[18px]">
+                Heritage Restoration provides 24/7 fire, water and storm damage restoration in{" "}
+                {serviceLocations.length} cities across Thurston, Pierce, Mason and Lewis counties, from
+                Chehalis to Tacoma. Two local offices, in Lacey and Chehalis, dispatch our crews.
+              </p>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a
+                  href="tel:+13604561886"
+                  className="btn-3d inline-flex items-center justify-center gap-2.5 bg-[#8DBD42] px-7 py-4 text-[15px] font-bold text-[#173d24] transition-colors hover:bg-[#97cf4f]"
+                >
+                  <Phone size={17} /> Call 24/7: (360) 456-1886
+                </a>
+                <a
+                  href="#coverage-check"
+                  className="btn-3d inline-flex items-center justify-center gap-2 border border-white/40 bg-white/10 px-7 py-4 text-[15px] font-bold text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white/15"
+                >
+                  Check Your City <ArrowRight size={16} />
+                </a>
+              </div>
+            </FadeIn>
+          </div>
+        </section>
 
-        <StaticTrustBar
-          items={[
-            "Licensed & Bonded in WA",
-            "22+ Years Serving Washington",
-            "Locally Owned & Operated",
-          ]}
-        />
+        {/* Trust badges */}
+        <section className="bg-white pb-4 pt-12 md:pt-16">
+          <div className="mx-auto max-w-[1120px] px-6">
+            <TrustBadges />
+          </div>
+        </section>
 
         {/* Intro */}
-        <section className="bg-white pt-16 md:pt-24">
+        <section className="bg-white pt-16 md:pt-24 pb-4">
           <div className="mx-auto max-w-[1200px] px-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-16 lg:items-end">
               <div className="lg:col-span-7">
-                <p className="text-[15px] font-semibold text-[#44781a]">Coverage area</p>
-                <h2 className="mt-3 font-serif text-[34px] font-bold leading-[1.08] text-[#1f2a24] md:text-[46px]">
+                <span className="overline-label">Coverage Area</span>
+                <h2 className="mt-4 font-serif text-[32px] font-bold leading-[1.08] text-[#1f2a24] md:text-[46px]">
                   Serving the I-5 Corridor &amp; Western Washington
                 </h2>
               </div>
-              <p className="max-w-[460px] text-[16px] leading-relaxed text-[#3F4143]/80 md:text-[17px] lg:col-span-5">
-                From Lewis County to Pierce County, our two offices dispatch certified
-                crews across the entire region — 24 hours a day, 7 days a week, 365 days a year.
-              </p>
+              <div className="max-w-[70ch] space-y-3 text-[16px] leading-relaxed text-[#3F4143]/80 md:text-[17px] lg:col-span-5">
+                <p>
+                  Our <strong className="font-semibold text-[#2F3335]">North office in Lacey</strong> covers
+                  Thurston, Pierce and Mason counties: (360) 456-1886.
+                </p>
+                <p>
+                  Our <strong className="font-semibold text-[#2F3335]">South office in Chehalis</strong> covers
+                  Lewis County: (360) 345-1015.
+                </p>
+                <p>Both dispatch certified crews 24 hours a day, 7 days a week, 365 days a year.</p>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Cities + map */}
-        <section className="bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_18%,#F7F5F0_100%)] py-12 md:py-16">
+        <section data-no-flow className="bg-[linear-gradient(180deg,#FFFFFF_0%,#F7F5F0_18%,#F7F5F0_100%)] py-12 md:py-16">
           <div className="mx-auto max-w-[1200px] px-6">
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
               {/* Map: first on phones, pinned on the right on desktop */}
@@ -207,7 +255,7 @@ export default function ServiceAreas() {
                       value={coverageQuery}
                       onChange={event => setCoverageQuery(event.target.value)}
                       placeholder="Enter city or ZIP"
-                      className="min-w-0 flex-1 border border-[#E6E1D7] bg-[#FAF9F6] px-3.5 py-3 text-[15px] text-[#1f2a24] outline-none transition-colors placeholder:text-[#3F4143]/45 focus:border-[#8DBD42]"
+                      className="min-w-0 flex-1 scroll-mt-[260px] border border-[#E6E1D7] bg-[#FAF9F6] px-3.5 py-3 text-[15px] text-[#1f2a24] outline-none transition-colors placeholder:text-[#3F4143]/45 focus:border-[#8DBD42]"
                     />
                     <button
                       type="submit"
@@ -301,8 +349,13 @@ export default function ServiceAreas() {
                       </a>
                     </div>
 
+                    {Array.from(new Set(group.list.map(c => c.county))).map(county => (
+                    <div key={county} className="mt-6">
+                    <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-[#44781a]">
+                      {county} · {group.list.filter(c => c.county === county).length === 1 ? "1 city" : `${group.list.filter(c => c.county === county).length} cities`}
+                    </h3>
                     <ul className="mt-3 grid grid-cols-1 gap-px bg-[#E6E1D7] sm:grid-cols-2">
-                      {group.list.map(city => {
+                      {group.list.filter(c => c.county === county).map(city => {
                         const on = activeCityData?.slug === city.slug;
                         return (
                           <li key={city.slug}>
@@ -333,20 +386,12 @@ export default function ServiceAreas() {
                         );
                       })}
                     </ul>
+                    </div>
+                    ))}
                   </div>
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* Trust badges */}
-        <section className="bg-[linear-gradient(180deg,#F7F5F0_0%,#FFFFFF_100%)] pb-6 pt-4 md:pb-8">
-          <div className="mx-auto max-w-[1120px] px-6 text-center">
-            <h2 className="mb-10 font-serif text-[26px] font-bold text-[#1f2a24] md:text-[30px]">
-              Why Homeowners Trust Heritage
-            </h2>
-            <TrustBadges />
           </div>
         </section>
 

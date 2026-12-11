@@ -82,18 +82,11 @@ export default function CommercialService({
           <img
             src={s.heroImg}
             alt={s.heroAlt}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="absolute inset-0 h-full w-full object-cover object-center hero-photo"
             fetchPriority="high"
           />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(100deg, rgba(23,61,36,0.95) 0%, rgba(23,61,36,0.87) 55%, rgba(23,61,36,0.5) 80%, rgba(23,61,36,0.25) 100%)",
-            }}
-          />
-          <div className="absolute inset-0 bg-[#173d24]/70 lg:hidden" />
-          <div className="relative z-10 mx-auto max-w-[1200px] 2xl:max-w-[1400px] px-6 lg:px-14 min-[1340px]:px-6 py-14 md:py-20 min-h-[440px] md:min-h-[500px] short:py-8 lg:min-h-[calc(100svh-132px)] flex items-center">
+          <div className="absolute inset-0 hero-shade hero-shade--wide" />
+                    <div className="relative z-10 mx-auto max-w-[1200px] 2xl:max-w-[1400px] px-6 lg:px-14 min-[1340px]:px-6 py-14 md:py-20 min-h-[440px] md:min-h-[500px] short:py-8 lg:min-h-[calc(100svh-132px)] flex items-center">
             <FadeIn className="max-w-[780px] lg:max-w-[900px] xl:max-w-[1000px] space-y-6 short:space-y-4" direction="up" triggerImmediately>
               <span className="text-[#8DBD42] uppercase tracking-[0.22em] text-xs font-black flex items-center gap-2">
                 <span className="w-6 h-[2px] bg-[#8DBD42]" /> For owners,

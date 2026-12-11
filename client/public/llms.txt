@@ -37,15 +37,28 @@ Fire, water and storm restoration and rebuild for apartments and multi-family, H
 ## Service Areas
 Heritage Restoration serves cities along the I-5 corridor across Western Washington, from Lewis County north through Pierce County. Each city has a dedicated service page at /service-area/{city}-wa. Full index: [Service Areas](/service-areas).
 
-- [Olympia, WA](/service-area/olympia-wa) — Thurston County (state capital)
-- [Lacey, WA](/service-area/lacey-wa) — Thurston County (North office HQ)
-- [Tumwater, WA](/service-area/tumwater-wa) — Thurston County
-- [DuPont, WA](/service-area/dupont-wa) — Pierce County (JBLM area)
-- [Lakewood, WA](/service-area/lakewood-wa) — Pierce County (JBLM area)
-- [Tacoma, WA](/service-area/tacoma-wa) — Pierce County
-- [Puyallup, WA](/service-area/puyallup-wa) — Pierce County
-- [Centralia, WA](/service-area/centralia-wa) — Lewis County
-- [Chehalis, WA](/service-area/chehalis-wa) — Lewis County (South office)
+- [Olympia, WA](/service-area/olympia-wa) — Thurston County, served by the North office (Lacey)
+- [Lacey, WA](/service-area/lacey-wa) — Thurston County, North office location
+- [Tumwater, WA](/service-area/tumwater-wa) — Thurston County, served by the North office (Lacey)
+- [Yelm, WA](/service-area/yelm-wa) — Thurston County, served by the North office (Lacey)
+- [DuPont, WA](/service-area/dupont-wa) — Pierce County, served by the North office (Lacey)
+- [Lakewood, WA](/service-area/lakewood-wa) — Pierce County, served by the North office (Lacey)
+- [Tacoma, WA](/service-area/tacoma-wa) — Pierce County, served by the North office (Lacey)
+- [Puyallup, WA](/service-area/puyallup-wa) — Pierce County, served by the North office (Lacey)
+- [Bonney Lake, WA](/service-area/bonney-lake-wa) — Pierce County, served by the North office (Lacey)
+- [Graham, WA](/service-area/graham-wa) — Pierce County, served by the North office (Lacey)
+- [Gig Harbor, WA](/service-area/gig-harbor-wa) — Pierce County, served by the North office (Lacey)
+- [Parkland, WA](/service-area/parkland-wa) — Pierce County, served by the North office (Lacey)
+- [University Place, WA](/service-area/university-place-wa) — Pierce County, served by the North office (Lacey)
+- [Spanaway, WA](/service-area/spanaway-wa) — Pierce County, served by the North office (Lacey)
+- [Steilacoom, WA](/service-area/steilacoom-wa) — Pierce County, served by the North office (Lacey)
+- [Ruston, WA](/service-area/ruston-wa) — Pierce County, served by the North office (Lacey)
+- [Shelton, WA](/service-area/shelton-wa) — Mason County, served by the North office (Lacey)
+- [Winlock, WA](/service-area/winlock-wa) — Lewis County, served by the South office (Chehalis)
+- [Napavine, WA](/service-area/napavine-wa) — Lewis County, served by the South office (Chehalis)
+- [Toledo, WA](/service-area/toledo-wa) — Lewis County, served by the South office (Chehalis)
+- [Centralia, WA](/service-area/centralia-wa) — Lewis County, served by the South office (Chehalis)
+- [Chehalis, WA](/service-area/chehalis-wa) — Lewis County, South office location
 
 ## Why Heritage
 - Locally owned — not an out-of-town franchise

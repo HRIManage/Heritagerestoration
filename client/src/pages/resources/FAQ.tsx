@@ -462,9 +462,9 @@ export default function FAQ() {
             aria-hidden="true"
             loading="eager"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover opacity-30"
+            className="absolute inset-0 h-full w-full object-cover hero-photo"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#173d24]/85 via-[#173d24]/55 to-[#173d24]/70" />
+          <div className="absolute inset-0 hero-shade--center" />
           <div className="w-full max-w-[800px] mx-auto text-center relative z-10 space-y-6">
             <FadeUp className="inline-flex items-center gap-2 justify-center">
               <span className="w-3 h-3 rounded-none bg-[#8DBD42] animate-pulse" />

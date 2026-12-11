@@ -35,19 +35,57 @@ export interface CityLocation {
   lng: number;
 }
 
-export const NORTH_OFFICE = {
+export interface Office {
+  key: "North" | "South";
+  label: string;
+  /** Town the office is in, e.g. "Lacey" */
+  town: string;
+  street: string;
+  city: string;
+  postalCode: string;
+  mapsQuery: string;
+  /** Office phone as shown on the page */
+  phone: string;
+  /** Office phone for tel: links and schema */
+  tel: string;
+  lat: number;
+  lng: number;
+}
+
+/** The main 24/7 dispatch line used site-wide (also the North office number). */
+export const DISPATCH_PHONE = "(360) 456-1886";
+export const DISPATCH_TEL = "+13604561886";
+
+export const NORTH_OFFICE: Office = {
+  key: "North",
   label: "North Office",
+  town: "Lacey",
   street: "8695 Martin Way E, Unit 103",
   city: "Lacey, WA 98516",
+  postalCode: "98516",
   mapsQuery: "8695+Martin+Way+E+Unit+103+Lacey+WA+98516",
+  phone: "(360) 456-1886",
+  tel: "+13604561886",
+  lat: 47.0343,
+  lng: -122.8232,
 };
 
-export const SOUTH_OFFICE = {
+export const SOUTH_OFFICE: Office = {
+  key: "South",
   label: "South Office",
+  town: "Chehalis",
   street: "1581 N. National Ave",
   city: "Chehalis, WA 98532",
+  postalCode: "98532",
   mapsQuery: "1581+N.+National+Ave+Chehalis+WA+98532",
+  phone: "(360) 345-1015",
+  tel: "+13603451015",
+  lat: 46.6624,
+  lng: -122.964,
 };
+
+export const getOffice = (city: Pick<CityLocation, "office">): Office =>
+  city.office === "North" ? NORTH_OFFICE : SOUTH_OFFICE;
 
 export const LOCATIONS: CityLocation[] = [
   {
@@ -523,3 +561,18 @@ export const LOCATIONS: CityLocation[] = [
 
 export const getLocationBySlug = (slug?: string) =>
   LOCATIONS.find(l => l.slug === slug);
+
+/**
+ * Wording variety between city pages. Each section's wording is chosen from
+ * three options by a hash of the city slug plus a section key, so two cities
+ * almost never share the same mix of headings and connecting sentences.
+ * Variants only rephrase; facts and approved claims stay the same.
+ */
+export const copyVariant = (slug: string, key = "") => {
+  let h = 2166136261;
+  for (const ch of `${slug}|${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return (h >>> 0) % 3;
+};
+
+export const pickVariant = <T,>(slug: string, options: [T, T, T], key = ""): T =>
+  options[copyVariant(slug, key)];
