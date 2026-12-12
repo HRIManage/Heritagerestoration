@@ -33,6 +33,15 @@ import {
 import { BASE_URL, buildLocationSchema, getLocalFaqs, officeLabel } from "@/seo";
 
 const HERO_IMAGE = "/photo/hero-crew-tarp.jpg";
+
+/** Real Heritage job photos for each service card (keyed by service page). */
+const SERVICE_PHOTOS: Record<string, { src: string; alt: string }> = {
+  "/services/fire-restoration": { src: "/photo/card-fire.jpg", alt: "Fire-damaged kitchen before restoration, with boarded-up window" },
+  "/services/water-restoration": { src: "/photo/card-water.jpg", alt: "Air movers and a dehumidifier drying a water-damaged room" },
+  "/services/storm-recovery": { src: "/photo/card-storm.jpg", alt: "Tree fallen on the roof of a home after a storm" },
+  "/services/contents-services": { src: "/photo/card-contents.jpg", alt: "Packed-out household contents stored in boxes in a warehouse" },
+  "/commercial": { src: "/photo/svc-bg-commercial.jpg", alt: "Heritage Restoration van outside a boarded-up commercial building" },
+};
 const CTA_IMAGE = "/photo/hero-new.jpg";
 
 /** Body copy never runs wider than ~70 characters, whatever the screen. */
@@ -309,7 +318,8 @@ export default function LocationPage() {
 
         {/* 2 ── Quick facts (plain text so it can be quoted) ── */}
         <section className="bg-white py-16 md:py-20">
-          <div className="mx-auto max-w-[960px] px-6">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-6 lg:grid-cols-12 lg:gap-14">
+            <div className="lg:col-span-7">
             <FadeIn direction="up">
               <span className="overline-label">Quick Facts</span>
               <h2 className={H2}>{copy.factsTitle}</h2>
@@ -338,6 +348,31 @@ export default function LocationPage() {
                 <Fact label="Warranty">5-year warranty on workmanship</Fact>
               </dl>
             </FadeIn>
+            </div>
+            {/* North-office cities show the real Lacey office; there is no photo
+                of the Chehalis office yet, so South cities show a job photo. */}
+            <FadeIn direction="up" delay={0.12} className="lg:col-span-5">
+              <figure>
+                <div className="card-3d aspect-[4/3] overflow-hidden rounded-[6px] bg-[#173d24]">
+                  <img
+                    src={office.label === "North Office" ? "/photo/heritage-office-hero-900.webp" : "/photo/about-board-up.jpg"}
+                    alt={
+                      office.label === "North Office"
+                        ? "Heritage Restoration's Lacey office with branded vans and a truck out front"
+                        : "Heritage Restoration truck at a fire-damaged home with boarded-up openings"
+                    }
+                    loading="lazy"
+                    decoding="async"
+                    className={`h-full w-full object-cover ${office.label === "North Office" ? "object-[62%_70%]" : "object-center"}`}
+                  />
+                </div>
+                <figcaption className="mt-3 text-[13px] text-[#3F4143]/80">
+                  {office.label === "North Office"
+                    ? `Our Lacey office, which serves ${city.name}`
+                    : "A Heritage Restoration crew securing a fire-damaged home"}
+                </figcaption>
+              </figure>
+            </FadeIn>
           </div>
         </section>
 
@@ -355,7 +390,19 @@ export default function LocationPage() {
               {copy.services.map((s, i) => (
                 <li key={s.title} className={`flex ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === 4 ? "sm:col-span-2 lg:col-span-3" : ""}`}>
                   <FadeIn delay={i * 0.06} direction="up" className="flex w-full">
-                    <Link href={s.href} className="card-3d group flex w-full flex-col bg-white p-7">
+                    <Link href={s.href} className="card-3d group flex w-full flex-col overflow-hidden bg-white">
+                      {SERVICE_PHOTOS[s.href] && (
+                        <span className="block aspect-[16/10] overflow-hidden bg-[#173d24]">
+                          <img
+                            src={SERVICE_PHOTOS[s.href].src}
+                            alt={SERVICE_PHOTOS[s.href].alt}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                          />
+                        </span>
+                      )}
+                      <span className="flex flex-1 flex-col p-7">
                       <span className="grid h-11 w-11 place-items-center bg-[#8DBD42]/15 text-[#44781a] transition-colors duration-300 group-hover:bg-[#8DBD42] group-hover:text-[#173d24]">
                         {s.icon}
                       </span>
@@ -363,6 +410,7 @@ export default function LocationPage() {
                       <p className="mt-3 flex-1 text-[15px] leading-relaxed text-[#3F4143]/80">{s.desc}</p>
                       <span className="mt-5 inline-flex items-center gap-1.5 text-[14px] font-bold text-[#44781a] transition-all group-hover:gap-2.5">
                         {s.cta} <ArrowRight size={14} />
+                      </span>
                       </span>
                     </Link>
                   </FadeIn>
@@ -408,6 +456,29 @@ export default function LocationPage() {
                 </>
               )}
             </FadeIn>
+          </div>
+        </section>
+
+        {/* Before & after — real Heritage work (not city-specific) */}
+        <section className="bg-white pb-16 md:pb-24">
+          <div className="mx-auto max-w-[1200px] px-6">
+            <FadeIn direction="up" className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+              {[
+                { src: "/photo/proj-kitchen-fire-before.jpg", label: "Before", alt: "Kitchen badly burned in a house fire, before restoration" },
+                { src: "/photo/proj-kitchen-fire-after.jpg", label: "After", alt: "The same kitchen fully rebuilt after Heritage Restoration's work" },
+              ].map(img => (
+                <figure key={img.label} className="card-3d relative aspect-[16/10] overflow-hidden rounded-[6px] bg-[#173d24]">
+                  <img src={img.src} alt={img.alt} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <figcaption className="absolute left-3 top-3 bg-[#173d24] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[0.14em] text-white">
+                    {img.label}
+                  </figcaption>
+                </figure>
+              ))}
+            </FadeIn>
+            <p className="mt-4 text-[14px] text-[#3F4143]/80">
+              Kitchen fire restoration by Heritage Restoration: from soot and char to a finished rebuild.{" "}
+              <Link href="/projects" className="font-bold text-[#44781a] hover:underline">See more projects</Link>
+            </p>
           </div>
         </section>
 

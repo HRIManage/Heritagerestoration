@@ -72,9 +72,9 @@ export default function ContentsServices() {
         {/* Editorial Collage Hero Section */}
         <section className="relative bg-[#173d24] text-white border-b border-[#8DBD42]/20 overflow-hidden pt-[120px] sm:pt-[116px] lg:pt-[132px]">
           <div className="max-w-[1280px] mx-auto px-6 py-10 md:py-16 relative z-10 lg:min-h-[calc(100svh-132px)] lg:flex lg:flex-col lg:justify-center">
-            <div className="grid md:grid-cols-12 items-center gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-10 md:gap-12">
               {/* Left Column: Heading and description details */}
-              <div className="col-span-12 md:col-span-6 lg:col-span-7 space-y-8 text-white">
+              <div className="min-w-0 md:col-span-6 lg:col-span-7 space-y-8 text-white">
                 <FadeIn
                   className="inline-flex items-center gap-2.5"
                   direction="up"
@@ -111,17 +111,25 @@ export default function ContentsServices() {
               </div>
 
               {/* Right Column: Smaller collage image */}
-              <div className="col-span-12 md:col-span-6 lg:col-span-5 hidden md:flex justify-center lg:justify-end">
+              <div className="min-w-0 md:col-span-6 lg:col-span-5 flex justify-center lg:justify-end">
                 <FadeIn
                   delay={0.15}
                   className="w-full max-w-md lg:max-w-full"
                   direction="up"
                 >
-                  <img
-                    src="/photo/contents-hero.png"
-                    alt="Contents restoration services collage showing packaging and inventory"
-                    className="w-full h-auto object-contain"
-                  />
+                  <div className="card-3d aspect-[4/3] overflow-hidden rounded-[6px] bg-[#173d24]">
+                    <img
+                      src="/photo/contents-workshop.webp"
+                      srcSet="/photo/contents-workshop-900.webp 900w, /photo/contents-workshop.webp 1672w"
+                      sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 100vw"
+                      alt="Heritage Restoration technician carefully cleaning a framed painting in our contents restoration workshop"
+                      width={1672}
+                      height={941}
+                      fetchPriority="high"
+                      decoding="async"
+                      className="h-full w-full object-cover object-[50%_60%]"
+                    />
+                  </div>
                 </FadeIn>
               </div>
             </div>

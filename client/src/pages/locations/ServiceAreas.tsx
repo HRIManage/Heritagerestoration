@@ -193,6 +193,23 @@ export default function ServiceAreas() {
                 <p>Both dispatch certified crews 24 hours a day, 7 days a week, 365 days a year.</p>
               </div>
             </div>
+            {/* Real Heritage photos: the Lacey office and our work */}
+            <ul className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3">
+              {[
+                { src: "/photo/heritage-office-hero-900.webp", alt: "Heritage Restoration's Lacey office with branded vans and a truck out front", caption: "Our North office in Lacey", pos: "object-[62%_70%]" },
+                { src: "/photo/card-storm.jpg", alt: "Tree fallen on the roof of a home after a storm", caption: "Storm damage recovery", pos: "object-center" },
+                { src: "/photo/about-rebuild.jpg", alt: "Kitchen rebuilt by Heritage Restoration after damage", caption: "Finished rebuild", pos: "object-center" },
+              ].map(p => (
+                <li key={p.src}>
+                  <figure>
+                    <div className="card-3d aspect-[4/3] overflow-hidden rounded-[6px] bg-[#173d24]">
+                      <img src={p.src} alt={p.alt} loading="lazy" decoding="async" className={`h-full w-full object-cover ${p.pos}`} />
+                    </div>
+                    <figcaption className="mt-3 text-[13px] font-semibold text-[#3F4143]/80">{p.caption}</figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

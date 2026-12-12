@@ -297,6 +297,7 @@ export default function Home() {
   const [currentReviewIndex, setCurrentReviewIndex] = useState(0);
   const pageRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
+  const heroHoldRef = useRef<HTMLDivElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
   const reduceMotion = useReducedMotion();
   const [, setLocation] = useLocation();
@@ -481,15 +482,18 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       ctx = gsap.context(() => {
         if (fine && !small && heroRef.current) {
+          const hold = heroHoldRef.current ?? heroRef.current;
           gsap.to("[data-gsap-hero-image]", {
             yPercent: 8.5,
             ease: "none",
-            scrollTrigger: { trigger: heroRef.current, start: "top top", end: "bottom top", scrub: true },
+            scrollTrigger: { trigger: hold, start: "top top", end: "bottom top", scrub: true },
           });
           // As you scroll down, the frosted glass dissolves to reveal the photo
           // clearly. The hero text fades out with it (and drifts up), so text is
           // never left over the unfrosted photo where it would be hard to read.
-          const reveal = { trigger: heroRef.current, start: "top top", end: "55% top", scrub: true };
+          // Fade over the first ~45svh of scrolling, then the clear photo holds
+          // for ~30svh before the hero is released.
+          const reveal = { trigger: hold, start: "top top", end: () => `+=${Math.round(window.innerHeight * 0.45)}`, scrub: true };
           gsap.to(".hero-frost, [data-hero-lighten]", { opacity: 0, ease: "none", scrollTrigger: reveal });
           gsap.to("[data-hero-content]", { opacity: 0, y: -48, ease: "none", scrollTrigger: reveal });
         }
@@ -554,7 +558,7 @@ export default function Home() {
       image: SERVICE_CONTENTS,
       description:
         "Specialized cleaning and restoration of personal contents, textiles, and salvageable valuables.",
-      backdrop: "/photo/svc-bg-contents.jpg",
+      backdrop: "/photo/contents-workshop-900.webp",
       href: "/services/contents-services",
       icon: <ShieldCheck size={20} />,
       accentColor: "#D97706",
@@ -764,10 +768,15 @@ export default function Home() {
 
       <div ref={pageRef} className="bg-white">
         {/* Homepage Hero */}
+        {/* Desktop: the hero holds in place for an extra stretch of scrolling
+            (the wrapper is 175svh tall, the hero sticks inside it). During the
+            hold the frosted glass and text dissolve, then the clear photo stays
+            on screen a moment before the next section scrolls up. */}
+        <div ref={heroHoldRef} className="relative lg:h-[175svh]">
         <section
           id="home-hero"
           ref={heroRef}
-          className="relative overflow-hidden bg-[#FAF9F6] pt-[120px] sm:pt-[116px] lg:pt-[132px] min-h-[calc(100svh-56px)] lg:min-h-[100svh] flex flex-col"
+          className="relative lg:sticky lg:top-0 overflow-hidden bg-[#FAF9F6] pt-[120px] sm:pt-[116px] lg:pt-[132px] min-h-[calc(100svh-56px)] lg:min-h-0 lg:h-[100svh] flex flex-col"
         >
           {/* Desktop photo. Phones see the photo as a card above the text instead
               (below), and the <source> hands this hidden copy the same small file,
@@ -931,6 +940,7 @@ export default function Home() {
 
           {/* Trust bar — fixed, every message visible at once (replaces the old scrolling ticker) */}
         </section>
+        </div>
 
         {/* Trust badges — directly under the hero (replaced the old trust strip) */}
         <section className="relative bg-white">
