@@ -191,17 +191,17 @@ export default function WaterRestoration() {
           </Container>
         </Section>
 
-        {/* Highlighted Full-Width Emergency Drying Section */}
+        {/* Full-Service Restoration — content + project photography */}
         <Section bg="charcoal">
           <Container>
             <div className="grid lg:grid-cols-12 gap-12 items-center">
-              <div className="lg:col-span-7 space-y-6">
+              <div className="lg:col-span-6 space-y-6">
                 <FadeIn direction="up">
                   <span className="text-[#8DBD42] uppercase tracking-[0.25em] text-xs font-black">
-                    Mitigation Excellence
+                    Full-Service Restoration
                   </span>
                   <h2 className="text-3xl md:text-4.5xl font-bold text-white mt-3 font-serif">
-                    Advanced LGR Drying Technology
+                    From Water Damage to Complete Restoration
                   </h2>
                 </FadeIn>
                 <FadeIn
@@ -210,55 +210,46 @@ export default function WaterRestoration() {
                   className="space-y-4 text-white/80 font-sans font-light"
                 >
                   <p className="text-base md:text-lg leading-relaxed">
-                    At Heritage Restoration, we employ state-of-the-art{" "}
-                    <strong>Low Grain Refrigerant (LGR) Dehumidifiers</strong>{" "}
-                    to achieve maximum drying efficiency. Unlike standard
-                    consumer-grade units, LGR systems pull significantly more
-                    moisture from the air, enabling them to dry dense building
-                    materials like structural timbers, concrete subfloors, and
-                    thick plaster walls.
+                    Water removal is only the beginning. Heritage Restoration
+                    handles every stage of the recovery process, from emergency
+                    mitigation and structural drying to complete reconstruction.
                   </p>
-                  <p className="text-sm leading-relaxed">
-                    By lowering the grain-per-pound (GPP) moisture level, we
-                    create a vapor pressure differential that forces embedded
-                    moisture out of saturated materials and into the dry air,
-                    where it is instantly condensed and pumped away. This
-                    prevents secondary swelling, warping, and bacterial mold
-                    growth.
+                  <p className="text-base md:text-lg leading-relaxed">
+                    Our team manages the repairs needed to restore your
+                    property, including drywall, flooring, cabinetry,
+                    countertops, and structural repairs. By working with one
+                    contractor throughout the process, you avoid the
+                    inconvenience of coordinating multiple companies.
                   </p>
                 </FadeIn>
+                <FadeIn delay={0.2} direction="up">
+                  <ul className="space-y-3 font-sans text-sm md:text-base text-white/90">
+                    {[
+                      "Emergency water mitigation",
+                      "Structural drying and moisture monitoring",
+                      "Contents cleaning and restoration",
+                      "Complete structural and interior reconstruction",
+                      "Insurance coordination and dedicated project management",
+                    ].map(item => (
+                      <li key={item} className="flex items-start gap-3">
+                        <span className="w-1.5 h-1.5 rounded-none bg-[#8DBD42] mt-2 flex-shrink-0" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </FadeIn>
               </div>
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-6">
                 <FadeIn
                   direction="up"
-                  className="border border-white/10 p-8 bg-white/5 space-y-6 rounded-none"
+                  className="overflow-hidden rounded-none border border-white/10"
                 >
-                  <h3 className="text-lg font-bold text-[#8DBD42] uppercase tracking-wider font-serif">
-                    Mitigation Protocols
-                  </h3>
-                  <ul className="space-y-4 font-sans text-sm text-white/90">
-                    <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-none bg-[#8DBD42] mt-2 flex-shrink-0" />
-                      <span>
-                        <strong>Thermal Diagnostics:</strong> Mapping hidden
-                        moisture plumes with infrared scanners.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-none bg-[#8DBD42] mt-2 flex-shrink-0" />
-                      <span>
-                        <strong>Pressure Mapping:</strong> Injecting dry air
-                        under cabinets and subfloors.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="w-1.5 h-1.5 rounded-none bg-[#8DBD42] mt-2 flex-shrink-0" />
-                      <span>
-                        <strong>Daily Tracking:</strong> Documenting relative
-                        humidity (RH) and moisture content.
-                      </span>
-                    </li>
-                  </ul>
+                  <img
+                    src="/photo/water-reconstruction-kitchen.jpg"
+                    alt="Kitchen rebuilt by Heritage Restoration with new cabinetry, quartz countertops, and hardwood flooring"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
                 </FadeIn>
               </div>
             </div>
