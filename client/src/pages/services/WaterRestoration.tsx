@@ -7,6 +7,12 @@ import {
   Camera,
   FileText,
   Users,
+  Award,
+  MapPin,
+  ShieldCheck,
+  HardHat,
+  ClipboardList,
+  Hammer,
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import PageCTA from "@/components/PageCTA";
@@ -361,7 +367,7 @@ export default function WaterRestoration() {
               <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] mt-2 font-serif">
                 Our Water Damage Restoration Process
               </h2>
-              <p className="text-[#3F4143]/80 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
+              <p className="text-[#3F4143]/90 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
                 From your first phone call to the final walkthrough, our team
                 guides you through every step of the restoration process.
               </p>
@@ -419,7 +425,7 @@ export default function WaterRestoration() {
                       <h3 className="font-bold text-[#3F4143] text-base md:text-lg font-serif">
                         {item.title}
                       </h3>
-                      <p className="text-[#3F4143]/90 text-sm leading-relaxed font-sans mt-1">
+                      <p className="text-[#3F4143] text-sm leading-relaxed font-sans mt-1">
                         {item.desc}
                       </p>
                     </div>
@@ -430,43 +436,68 @@ export default function WaterRestoration() {
           </Container>
         </Section>
 
-        {/* Why Choose Us checklist */}
-        <Section bg="none" className="border-t border-gray-100">
+        {/* The Heritage Difference */}
+        <Section bg="white" className="border-t border-gray-100">
           <Container>
-            <FadeIn className="mb-16 text-center" direction="up">
-              <span className="overline-label">Our Standards</span>
+            <FadeIn className="mb-16 text-center max-w-3xl mx-auto" direction="up">
+              <span className="overline-label">The Heritage Difference</span>
               <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] mt-2 font-serif">
-                Why Heritage for Water Damage
+                Restoring Properties Since 2004
               </h2>
+              <p className="text-[#3F4143]/90 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
+                Locally owned and operated, Heritage Restoration has spent over
+                two decades helping Western Washington homeowners and businesses
+                recover from property damage. We take pride in our work, our
+                reputation, and the communities we serve.
+              </p>
             </FadeIn>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto font-sans">
-              {[
-                "24/7 emergency response and water extraction",
-                "Thermal imaging for complete moisture detection",
-                "Industrial-grade dehumidification equipment",
-                "Mold prevention and anti-microbial treatments",
-                "IICRC certified water restoration specialists",
-                "Complete drywall and flooring restoration",
-                "Direct insurance company coordination",
-                "5-year warranty on workmanship",
-              ].map((item, idx) => (
-                <FadeIn
-                  key={idx}
-                  delay={idx * 0.05}
-                  className="flex gap-4 items-start pl-2"
-                  direction="up"
-                >
-                  <CheckCircle
-                    size={18}
-                    className="text-[#8DBD42] flex-shrink-0 mt-1"
-                  />
-                  <p className="text-[#3F4143] font-bold text-base md:text-lg leading-snug">
-                    {item}
-                  </p>
-                </FadeIn>
-              ))}
-            </div>
+            <FadeIn direction="up">
+              <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
+                {[
+                  {
+                    icon: <Award size={28} strokeWidth={1.75} />,
+                    title: "20+ Years of Experience",
+                    desc: "Serving Western Washington since 2004.",
+                  },
+                  {
+                    icon: <MapPin size={28} strokeWidth={1.75} />,
+                    title: "Locally Owned & Operated",
+                    desc: "Physical office locations in Lacey and Chehalis.",
+                  },
+                  {
+                    icon: <ShieldCheck size={28} strokeWidth={1.75} />,
+                    title: "5-Year Workmanship Warranty",
+                    desc: "We stand behind our reconstruction work.",
+                  },
+                  {
+                    icon: <HardHat size={28} strokeWidth={1.75} />,
+                    title: "Professional Restoration Team",
+                    desc: "Experienced restoration and construction professionals.",
+                  },
+                  {
+                    icon: <ClipboardList size={28} strokeWidth={1.75} />,
+                    title: "Dedicated Project Management",
+                    desc: "A consistent point of contact throughout your project.",
+                  },
+                  {
+                    icon: <Hammer size={28} strokeWidth={1.75} />,
+                    title: "Full-Service Contractor",
+                    desc: "Emergency mitigation through complete reconstruction.",
+                  },
+                ].map(item => (
+                  <div key={item.title} className="flex flex-col items-start">
+                    <div className="text-[#8DBD42] mb-4">{item.icon}</div>
+                    <h3 className="font-bold text-[#3F4143] text-lg font-serif mb-2">
+                      {item.title}
+                    </h3>
+                    <p className="text-[#3F4143]/90 text-sm md:text-base leading-relaxed font-sans">
+                      {item.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </FadeIn>
           </Container>
         </Section>
 
