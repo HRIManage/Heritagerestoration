@@ -12,26 +12,26 @@ export default function WaterRestoration() {
   const services = [
     {
       icon: <Zap size={32} />,
-      title: "24/7 Water Extraction",
-      desc: "High-capacity truck-mounted pumps and commercial sub-surface extractors deployed immediately to extract standing water and halt structural mitigation spread.",
+      title: "Emergency Water Removal",
+      desc: "We respond 24/7 to remove standing water from your property, minimize further damage, and begin the restoration process.",
       img: "/photo/water2-flooded-hall.jpg",
     },
     {
       icon: <Thermometer size={32} />,
-      title: "Thermal Moisture Mapping",
-      desc: "Advanced FLIR infrared imaging cameras and non-penetrating moisture meters to trace migration corridors hidden within walls, flooring, and structural sub-assemblies.",
+      title: "Moisture Detection",
+      desc: "We identify hidden moisture behind walls, beneath flooring, and throughout affected areas to determine the full extent of the water damage.",
       img: "/photo/water2-flir-meter.jpg",
     },
     {
       icon: <Droplets size={32} />,
-      title: "Industrial Dehumidification",
-      desc: "LGR (Low Grain Refrigerant) dehumidifiers and high-velocity axial air movers dynamically balance humidity levels to dry structural timbers rapidly.",
+      title: "Structural Drying",
+      desc: "We use professional drying equipment and monitor moisture levels throughout the drying process to help protect your property and preserve salvageable materials.",
       img: "/photo/water2-air-movers.jpg",
     },
     {
       icon: <CheckCircle size={32} />,
-      title: "Mold Prevention & Sanitization",
-      desc: "EPA-approved anti-microbial treatments combined with negative air pressure HEPA filtration capture spores and clean secondary structural mold growth.",
+      title: "Cleaning & Sanitization",
+      desc: "We clean and treat affected areas as needed to address contamination, reduce the risk of mold growth, and prepare your property for restoration.",
       img: "/photo/water2-containment.jpg",
     },
   ];
@@ -144,9 +144,8 @@ export default function WaterRestoration() {
         <Section bg="none">
           <Container>
             <FadeIn className="mb-20 text-center" direction="up">
-              <span className="overline-label">Our Capabilities</span>
-              <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] mt-2 font-serif">
-                Specialized Water Services
+              <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] font-serif">
+                Our Water Damage Services
               </h2>
             </FadeIn>
 
