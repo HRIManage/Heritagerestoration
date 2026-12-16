@@ -52,22 +52,6 @@ const SHOWCASE_PROJECTS: ShowcaseProject[] = [
     after: "/photo/Hill After.jpg",
     desc: "Complete kitchen water mitigation and structural reconstruction following a major pipe burst. Included full cabinetry and drywall repairs.",
   },
-  {
-    type: "Fire Restoration",
-    title: "Residential Fire Reconstruction",
-    location: "Lacey, WA",
-    before: "/photo/Fisher before.jpg",
-    after: "/photo/Fisher after.jpg",
-    desc: "Complete structural rebuild following a major residential fire. Included full framing, roofing, and high-end interior finishing.",
-  },
-  {
-    type: "Storm Recovery",
-    title: "Storm Damage Recovery",
-    location: "Olympia, WA",
-    before: "/photo/storm-project-before.jpg",
-    after: "/photo/storm-project-after.jpg",
-    desc: "Structural repairs, emergency roof tarping, and ceiling reconstruction after a severe storm caused tree-fall damage.",
-  },
 ];
 
 /** Interactive before/after comparison slider (drag anywhere on the image). */
