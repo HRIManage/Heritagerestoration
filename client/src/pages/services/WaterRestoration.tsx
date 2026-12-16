@@ -13,7 +13,12 @@ import {
   HardHat,
   ClipboardList,
   Hammer,
+  MoveHorizontal,
+  Maximize2,
+  ArrowRight,
+  X,
 } from "lucide-react";
+import { useState, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import PageCTA from "@/components/PageCTA";
 import Layout from "@/components/layout/Layout";
@@ -23,7 +28,187 @@ import Section from "@/components/ui/Section";
 import Container from "@/components/ui/Container";
 import { WATER_SERVICE_SCHEMA, buildBreadcrumbSchema } from "@/seo";
 
+/**
+ * Featured restoration projects — real Heritage jobs with verified details
+ * (location, loss type, scope) carried over from the Projects page. The two
+ * photos per project are genuine before/after shots of the same job; they are
+ * cropped to a common frame so the comparison slider wipes cleanly.
+ */
+type ShowcaseProject = {
+  type: string;
+  title: string;
+  location: string;
+  before: string;
+  after: string;
+  desc: string;
+};
+
+const SHOWCASE_PROJECTS: ShowcaseProject[] = [
+  {
+    type: "Water Restoration",
+    title: "Residential Water Mitigation & Rebuild",
+    location: "Auburn, WA",
+    before: "/photo/Hill Before.jpg",
+    after: "/photo/Hill After.jpg",
+    desc: "Complete kitchen water mitigation and structural reconstruction following a major pipe burst. Included full cabinetry and drywall repairs.",
+  },
+  {
+    type: "Fire Restoration",
+    title: "Residential Fire Reconstruction",
+    location: "Lacey, WA",
+    before: "/photo/Fisher before.jpg",
+    after: "/photo/Fisher after.jpg",
+    desc: "Complete structural rebuild following a major residential fire. Included full framing, roofing, and high-end interior finishing.",
+  },
+  {
+    type: "Storm Recovery",
+    title: "Storm Damage Recovery",
+    location: "Olympia, WA",
+    before: "/photo/storm-project-before.jpg",
+    after: "/photo/storm-project-after.jpg",
+    desc: "Structural repairs, emergency roof tarping, and ceiling reconstruction after a severe storm caused tree-fall damage.",
+  },
+];
+
+/** Interactive before/after comparison slider (drag anywhere on the image). */
+function BeforeAfterSlider({
+  before,
+  after,
+  beforeAlt,
+  afterAlt,
+  onEnlarge,
+}: {
+  before: string;
+  after: string;
+  beforeAlt: string;
+  afterAlt: string;
+  onEnlarge: () => void;
+}) {
+  const [pos, setPos] = useState(50);
+  const ref = useRef<HTMLDivElement>(null);
+  const dragging = useRef(false);
+
+  const update = (clientX: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setPos(Math.min(100, Math.max(0, pct)));
+  };
+
+  return (
+    <div
+      ref={ref}
+      className="group relative w-full aspect-[3/2] overflow-hidden select-none touch-none bg-[#173d24] cursor-ew-resize shadow-[0_18px_40px_rgba(23,61,36,0.12)]"
+      onPointerDown={e => {
+        dragging.current = true;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        update(e.clientX);
+      }}
+      onPointerMove={e => {
+        if (dragging.current) update(e.clientX);
+      }}
+      onPointerUp={e => {
+        dragging.current = false;
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }}
+      onPointerCancel={() => {
+        dragging.current = false;
+      }}
+    >
+      <img
+        src={after}
+        alt={afterAlt}
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+      <img
+        src={before}
+        alt={beforeAlt}
+        draggable={false}
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+      />
+      <span className="pointer-events-none absolute top-3 left-3 bg-[#3F4143]/90 text-white px-3 py-1 text-[11px] font-bold uppercase tracking-wider font-sans">
+        Before
+      </span>
+      <span className="pointer-events-none absolute top-3 right-3 bg-[#8DBD42] text-[#173d24] px-3 py-1 text-[11px] font-bold uppercase tracking-wider font-sans">
+        After
+      </span>
+      <div
+        className="pointer-events-none absolute inset-y-0 w-[2px] bg-white/90"
+        style={{ left: `${pos}%`, transform: "translateX(-1px)" }}
+      >
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#173d24] shadow-[0_2px_10px_rgba(0,0,0,0.3)]">
+          <MoveHorizontal size={18} />
+        </div>
+      </div>
+      <button
+        type="button"
+        aria-label="Enlarge project photos"
+        onPointerDown={e => e.stopPropagation()}
+        onClick={onEnlarge}
+        className="absolute bottom-3 right-3 z-10 flex h-9 w-9 items-center justify-center bg-white/90 text-[#173d24] hover:bg-white transition-colors cursor-pointer"
+      >
+        <Maximize2 size={16} />
+      </button>
+    </div>
+  );
+}
+
+/** Full-screen viewer for a project's before/after photos. */
+function Lightbox({
+  project,
+  onClose,
+}: {
+  project: ShowcaseProject;
+  onClose: () => void;
+}) {
+  const [which, setWhich] = useState<"before" | "after">("after");
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-black/85 p-4"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${project.title} photos`}
+    >
+      <button
+        type="button"
+        aria-label="Close"
+        onClick={onClose}
+        className="absolute top-4 right-4 text-white/80 hover:text-white cursor-pointer"
+      >
+        <X size={28} />
+      </button>
+      <img
+        src={which === "before" ? project.before : project.after}
+        alt={`${project.title} — ${which}`}
+        className="max-h-[80vh] max-w-[92vw] object-contain shadow-2xl"
+        onClick={e => e.stopPropagation()}
+      />
+      <div className="mt-4 flex gap-2" onClick={e => e.stopPropagation()}>
+        {(["before", "after"] as const).map(k => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setWhich(k)}
+            className={`px-5 py-2 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+              which === k
+                ? "bg-[#8DBD42] text-[#173d24]"
+                : "bg-white/15 text-white hover:bg-white/25"
+            }`}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function WaterRestoration() {
+  const [lightbox, setLightbox] = useState<ShowcaseProject | null>(null);
   const services = [
     {
       icon: <Zap size={32} />,
@@ -501,6 +686,70 @@ export default function WaterRestoration() {
           </Container>
         </Section>
 
+        {/* Project Showcase */}
+        <Section bg="none" className="border-t border-gray-100">
+          <Container>
+            <FadeIn
+              className="mb-16 text-center max-w-3xl mx-auto"
+              direction="up"
+            >
+              <span className="overline-label">Our Work</span>
+              <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] mt-2 font-serif">
+                Real Projects. Complete Restoration.
+              </h2>
+              <p className="text-[#3F4143]/90 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
+                From unexpected water damage to fully restored homes and
+                businesses, explore the work completed by our restoration and
+                construction teams.
+              </p>
+            </FadeIn>
+
+            <div className="space-y-20 lg:space-y-28 max-w-6xl mx-auto">
+              {SHOWCASE_PROJECTS.map((p, idx) => (
+                <FadeIn
+                  key={p.title}
+                  direction="up"
+                  className="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center"
+                >
+                  <div className={idx % 2 ? "lg:order-2" : ""}>
+                    <BeforeAfterSlider
+                      before={p.before}
+                      after={p.after}
+                      beforeAlt={`${p.title} before restoration`}
+                      afterAlt={`${p.title} after restoration`}
+                      onEnlarge={() => setLightbox(p)}
+                    />
+                  </div>
+                  <div className={idx % 2 ? "lg:order-1 lg:pr-6" : "lg:pl-6"}>
+                    <span className="text-[#44781a] font-extrabold uppercase text-xs tracking-[0.2em] font-sans">
+                      {p.type}
+                    </span>
+                    <h3 className="text-2xl md:text-3xl font-bold text-[#3F4143] mt-3 font-serif">
+                      {p.title}
+                    </h3>
+                    <div className="flex items-center gap-2 text-[#3F4143]/80 font-semibold mt-3 text-sm font-sans">
+                      <MapPin size={15} className="text-[#8DBD42]" />
+                      <span>{p.location}</span>
+                    </div>
+                    <p className="text-[#3F4143]/90 text-base leading-relaxed mt-4 font-sans font-light">
+                      {p.desc}
+                    </p>
+                  </div>
+                </FadeIn>
+              ))}
+            </div>
+
+            <FadeIn className="text-center mt-16" direction="up">
+              <Link
+                href="/projects"
+                className="inline-flex items-center justify-center gap-2 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-8 py-4 text-[15px] font-bold transition-colors"
+              >
+                View Our Restoration Projects <ArrowRight size={18} />
+              </Link>
+            </FadeIn>
+          </Container>
+        </Section>
+
         <PageCTA
           title="Your Water Damage Restoration Experts"
           primary={{ href: "tel:+13604561886", label: "Contact Us Now" }}
@@ -520,6 +769,14 @@ export default function WaterRestoration() {
           </p>
         </PageCTA>
       </div>
+
+      {lightbox && (
+        <Lightbox
+          key={lightbox.title}
+          project={lightbox}
+          onClose={() => setLightbox(null)}
+        />
+      )}
     </Layout>
   );
 }
