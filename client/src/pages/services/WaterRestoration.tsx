@@ -1,4 +1,13 @@
-import { Zap, Thermometer, Droplets, CheckCircle, Phone } from "lucide-react";
+import {
+  Zap,
+  Thermometer,
+  Droplets,
+  CheckCircle,
+  Phone,
+  Camera,
+  FileText,
+  Users,
+} from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import PageCTA from "@/components/PageCTA";
 import Layout from "@/components/layout/Layout";
@@ -252,6 +261,94 @@ export default function WaterRestoration() {
                   />
                 </FadeIn>
               </div>
+            </div>
+          </Container>
+        </Section>
+
+        {/* Insurance Restoration */}
+        <Section bg="white" className="border-t border-gray-100">
+          <Container>
+            <FadeIn
+              className="mb-14 text-center max-w-3xl mx-auto"
+              direction="up"
+            >
+              <span className="overline-label">Insurance Restoration</span>
+              <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] mt-2 font-serif">
+                We Work With Your Insurance Company
+              </h2>
+              <p className="text-[#3F4143]/80 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
+                Heritage Restoration works with insurance companies to simplify
+                the restoration process. From documenting your loss to
+                coordinating repairs, our experienced team helps you navigate
+                your claim from start to finish.
+              </p>
+            </FadeIn>
+
+            <FadeIn direction="up">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+                {[
+                  "State Farm",
+                  "Allstate",
+                  "USAA",
+                  "Liberty Mutual",
+                  "Farmers Insurance",
+                  "Travelers",
+                  "Safeco",
+                  "Nationwide",
+                  "American Family",
+                  "PEMCO",
+                  "Progressive",
+                  "The Hartford",
+                ].map(name => (
+                  <div
+                    key={name}
+                    className="flex items-center justify-center text-center min-h-[84px] px-4 border border-[#E6E1D7] bg-white text-[#3F4143] font-semibold font-sans text-sm md:text-base hover:border-[#8DBD42] transition-colors"
+                  >
+                    {name}
+                  </div>
+                ))}
+              </div>
+              <p className="text-center text-[#3F4143]/70 text-sm md:text-base mt-6 font-sans">
+                Don&rsquo;t see your insurance company? We can work with other
+                insurance carriers as well.
+              </p>
+            </FadeIn>
+
+            <div className="grid gap-10 md:grid-cols-3 max-w-5xl mx-auto mt-16">
+              {[
+                {
+                  icon: <Camera size={22} />,
+                  title: "Damage Documentation",
+                  desc: "Detailed photographs, moisture readings, and documentation of affected areas.",
+                },
+                {
+                  icon: <FileText size={22} />,
+                  title: "Detailed Repair Estimates",
+                  desc: "Professional restoration estimates prepared using Xactimate.",
+                },
+                {
+                  icon: <Users size={22} />,
+                  title: "Adjuster Coordination",
+                  desc: "Direct communication with your insurance adjuster throughout the restoration process.",
+                },
+              ].map((item, idx) => (
+                <FadeIn
+                  key={item.title}
+                  delay={idx * 0.05}
+                  direction="up"
+                  className="text-center md:text-left"
+                >
+                  <div className="w-12 h-12 rounded-none bg-[#8DBD42]/10 text-[#44781a] flex items-center justify-center mb-4 mx-auto md:mx-0">
+                    {item.icon}
+                  </div>
+                  <h3 className="font-bold text-[#3F4143] text-lg mb-2 font-serif">
+                    {item.title}
+                  </h3>
+                  <p className="text-[#3F4143]/80 text-sm leading-relaxed font-sans">
+                    {item.desc}
+                  </p>
+                </FadeIn>
+              ))}
             </div>
           </Container>
         </Section>
