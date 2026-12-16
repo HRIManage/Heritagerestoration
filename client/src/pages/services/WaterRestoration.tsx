@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { useState, useRef } from "react";
 import { Helmet } from "react-helmet-async";
-import PageCTA from "@/components/PageCTA";
 import Layout from "@/components/layout/Layout";
 import { Link } from "wouter";
 import FadeIn from "@/components/ui/FadeIn";
@@ -734,24 +733,45 @@ export default function WaterRestoration() {
           </Container>
         </Section>
 
-        <PageCTA
-          title="Your Water Damage Restoration Experts"
-          primary={{ href: "tel:+13604561886", label: "Contact Us Now" }}
-          secondary={{ href: "/resources/faq", label: "FAQ & Resources" }}
-          image={{ src: "/photo/water-cta-before-after.png", alt: "Kitchen water damage before and after restoration" }}
-        >
-          <p>
-            Water damage is incredibly invasive and can quickly cause
-            severe structural issues if left unaddressed. We map out
-            all moisture using thermal imaging and deploy LGR dryout
-            systems immediately.
-          </p>
-          <p>
-            Our certified team manages the entire scope of claims,
-            coordinate dryout reports for adjusters, and handles the
-            reconstruction of flooring and walls back to code.
-          </p>
-        </PageCTA>
+        {/* Final CTA */}
+        <Section bg="charcoal">
+          <Container>
+            <FadeIn direction="up" className="max-w-3xl mx-auto text-center">
+              <span className="text-[#8DBD42] uppercase tracking-[0.25em] text-xs font-black">
+                Available 24 Hours a Day
+              </span>
+              <h2 className="text-3xl md:text-4.5xl font-bold text-white mt-4 font-serif">
+                Water Damage Doesn&apos;t Wait. Neither Do We.
+              </h2>
+              <p className="text-white/80 text-base md:text-lg leading-relaxed mt-5 font-sans font-light max-w-2xl mx-auto">
+                Our team is available 24/7 to respond to water damage
+                emergencies throughout Western Washington.
+              </p>
+              <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a
+                  href="tel:+13604561886"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#E32B2B] hover:bg-[#c42424] text-white px-8 py-4 text-[15px] font-bold uppercase tracking-[0.05em] transition-colors shadow-lg"
+                >
+                  <Phone size={18} /> 24/7 Dispatch — (360) 456-1886
+                </a>
+                <Link
+                  href="/contact"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-white/40 hover:border-[#8DBD42] hover:text-[#8DBD42] text-white px-8 py-4 text-[15px] font-bold transition-colors"
+                >
+                  Request Service
+                </Link>
+              </div>
+              <div className="mt-6">
+                <Link
+                  href="/resources/faq"
+                  className="text-white/60 hover:text-[#8DBD42] text-sm underline underline-offset-4 transition-colors font-sans"
+                >
+                  Have questions? Read our Water Damage FAQ
+                </Link>
+              </div>
+            </FadeIn>
+          </Container>
+        </Section>
       </div>
 
       {lightbox && (
