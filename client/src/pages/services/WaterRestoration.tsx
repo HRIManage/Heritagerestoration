@@ -103,12 +103,16 @@ function BeforeAfterSlider({
         src={after}
         alt={afterAlt}
         draggable={false}
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
       />
       <img
         src={before}
         alt={beforeAlt}
         draggable={false}
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}
       />
@@ -222,7 +226,7 @@ export default function WaterRestoration() {
   return (
     <Layout>
       <Helmet>
-        <title>Water Damage Restoration | Heritage Restoration</title>
+        <title>Water Damage Restoration in Western Washington | Heritage Restoration</title>
         <meta
           name="description"
           content="Professional 24/7 water damage mitigation, dryout, and mold prevention services in Washington State. Rapid emergency response."
@@ -233,7 +237,7 @@ export default function WaterRestoration() {
         />
         <meta
           property="og:title"
-          content="Water Damage Restoration | Heritage Restoration"
+          content="Water Damage Restoration in Western Washington | Heritage Restoration"
         />
         <meta
           property="og:description"
@@ -267,7 +271,9 @@ export default function WaterRestoration() {
         <section className="relative text-white overflow-hidden border-b border-[#8DBD42]/20 min-h-[380px] md:min-h-[480px] lg:min-h-[calc(100svh-132px)]">
           <img
             src="/photo/water-flooded-hallway.jpg"
-            alt="Water damage restoration"
+            alt="Flooded home hallway during an emergency water damage restoration by Heritage Restoration"
+            fetchPriority="high"
+            decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-center hero-photo"
           />
           <div className="absolute inset-0 hero-shade" />
@@ -326,10 +332,46 @@ export default function WaterRestoration() {
         {/* Specialized Services — 6:6 Alternating Checkerboard Layout */}
         <Section bg="none">
           <Container>
-            <FadeIn className="mb-20 text-center" direction="up">
+            <FadeIn
+              className="mb-20 text-center max-w-3xl mx-auto"
+              direction="up"
+            >
               <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] font-serif">
                 Our Water Damage Services
               </h2>
+              <p className="text-[#3F4143]/90 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
+                From burst pipes to major flooding, our IICRC-certified crews
+                deliver emergency water removal, water mitigation, and complete
+                restoration for homes and businesses in{" "}
+                <Link
+                  href="/service-area/olympia-wa"
+                  className="text-[#44781a] font-medium underline underline-offset-2 hover:text-[#8DBD42] transition-colors"
+                >
+                  Olympia
+                </Link>
+                ,{" "}
+                <Link
+                  href="/service-area/lacey-wa"
+                  className="text-[#44781a] font-medium underline underline-offset-2 hover:text-[#8DBD42] transition-colors"
+                >
+                  Lacey
+                </Link>
+                ,{" "}
+                <Link
+                  href="/service-area/tacoma-wa"
+                  className="text-[#44781a] font-medium underline underline-offset-2 hover:text-[#8DBD42] transition-colors"
+                >
+                  Tacoma
+                </Link>
+                ,{" "}
+                <Link
+                  href="/service-area/chehalis-wa"
+                  className="text-[#44781a] font-medium underline underline-offset-2 hover:text-[#8DBD42] transition-colors"
+                >
+                  Chehalis
+                </Link>
+                , and communities across Western Washington.
+              </p>
             </FadeIn>
 
             <div className="space-y-12 max-w-5xl mx-auto">
@@ -349,6 +391,8 @@ export default function WaterRestoration() {
                       <img
                         src={item.img}
                         alt={item.title}
+                        loading="lazy"
+                        decoding="async"
                         className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-103"
                       />
                     </div>
