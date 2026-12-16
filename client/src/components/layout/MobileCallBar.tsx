@@ -1,5 +1,4 @@
-import { Link } from "wouter";
-import { Phone, ArrowRight } from "lucide-react";
+import { Phone } from "lucide-react";
 
 /**
  * Call bar pinned to the bottom of the screen on phones and small tablets.
@@ -18,12 +17,12 @@ export default function MobileCallBar() {
       >
         <Phone size={16} className="stroke-[2.5]" /> Call 24/7
       </a>
-      <Link
-        href="/contact"
-        className="flex-1 flex items-center justify-center gap-2 py-3.5 text-white font-bold text-[13px] uppercase tracking-[0.1em] active:bg-white/10"
+      <a
+        href="tel:+13604561886"
+        className="flex-1 flex items-center justify-center gap-2 py-3.5 text-white font-bold text-[14px] tracking-[0.02em] active:bg-white/10"
       >
-        Free estimate <ArrowRight size={15} />
-      </Link>
+        (360) 456-1886
+      </a>
     </div>
   );
 }

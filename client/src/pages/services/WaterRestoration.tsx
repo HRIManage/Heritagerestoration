@@ -97,13 +97,44 @@ export default function WaterRestoration() {
                   Service
                 </span>
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight font-serif">
-                  Water Restoration
+                  24/7 Emergency Water Damage Restoration
                 </h1>
                 <p className="text-base md:text-lg text-white/85 leading-relaxed max-w-xl font-sans font-light">
-                  Water damage requires immediate action to prevent mold growth
-                  and structural deterioration. Our 24/7 team deploys advanced
-                  extraction and dehumidification systems to save your property.
+                  Professional water removal, structural drying, and complete
+                  property reconstruction. Serving homeowners and businesses
+                  throughout Western Washington since 2004.
                 </p>
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-4 pt-2">
+                  <a
+                    href="tel:+13604561886"
+                    className="inline-flex items-center justify-center gap-2.5 bg-[#8DBD42] hover:bg-[#97cf4f] text-[#173d24] px-7 py-4 text-[15px] font-bold transition-all duration-300 hover:-translate-y-[2px] hover:shadow-[0_8px_20px_rgba(0,0,0,0.25)] active:translate-y-0 w-full sm:w-auto"
+                  >
+                    <Phone size={18} className="stroke-[2.5]" aria-hidden="true" />{" "}
+                    Call for Emergency Service
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center justify-center gap-2 border-2 border-white/50 hover:border-white text-white px-7 py-4 text-[15px] font-bold transition-all duration-300 hover:bg-white/10 hover:-translate-y-[2px] active:translate-y-0 w-full sm:w-auto"
+                  >
+                    Request Service
+                  </Link>
+                </div>
+                <a
+                  href="tel:+13604561886"
+                  className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-white/90 hover:text-white transition-colors pt-1"
+                >
+                  <span className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-white/70 font-bold">
+                    <Phone
+                      size={16}
+                      className="text-[#8DBD42]"
+                      aria-hidden="true"
+                    />{" "}
+                    24/7 Dispatch
+                  </span>
+                  <span className="text-xl md:text-2xl font-bold tracking-tight font-sans">
+                    (360) 456-1886
+                  </span>
+                </a>
               </FadeIn>
             </div>
           </div>
