@@ -353,70 +353,80 @@ export default function WaterRestoration() {
           </Container>
         </Section>
 
-        {/* Process Section */}
-        <Section bg="white" className="border-t border-gray-100">
+        {/* Process Section — numbered timeline */}
+        <Section bg="none" className="border-t border-gray-100">
           <Container>
-            <FadeIn className="mb-20 text-center" direction="up">
-              <span className="overline-label">The Journey</span>
+            <FadeIn className="mb-16 text-center max-w-3xl mx-auto" direction="up">
+              <span className="overline-label">What to Expect</span>
               <h2 className="text-3xl md:text-4.5xl font-bold text-[#3F4143] mt-2 font-serif">
-                Water Restoration Process
+                Our Water Damage Restoration Process
               </h2>
+              <p className="text-[#3F4143]/80 text-base md:text-lg leading-relaxed mt-5 font-sans font-light">
+                From your first phone call to the final walkthrough, our team
+                guides you through every step of the restoration process.
+              </p>
             </FadeIn>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              {[
-                {
-                  step: "01",
-                  title: "Emergency Assessment",
-                  desc: "Immediate evaluation of water source, extent of damage, and contamination level.",
-                },
-                {
-                  step: "02",
-                  title: "Water Extraction",
-                  desc: "High-capacity pumps and vacuums remove all standing water within the first few hours.",
-                },
-                {
-                  step: "03",
-                  title: "Moisture Detection",
-                  desc: "Thermal imaging and moisture meters identify hidden water in walls, floors, and cavities.",
-                },
-                {
-                  step: "04",
-                  title: "Equipment Deployment",
-                  desc: "Industrial dehumidifiers, air movers, and HEPA filters deployed throughout the property.",
-                },
-                {
-                  step: "05",
-                  title: "Monitoring & Adjustment",
-                  desc: "Daily moisture readings and equipment adjustments ensure optimal drying conditions.",
-                },
-                {
-                  step: "06",
-                  title: "Restoration & Rebuild",
-                  desc: "Damaged materials replaced with new drywall, flooring, and finishes to pre-loss condition.",
-                },
-              ].map((item, idx) => (
-                <FadeIn
-                  key={idx}
-                  delay={idx * 0.05}
-                  className="card-3d bg-white p-8 border border-[#E6E1D7] shadow-[0_6px_20px_rgba(23,61,36,0.01)] hover:shadow-[0_15px_35px_rgba(23,61,36,0.05)] transition-all duration-300 relative rounded-none"
-                  direction="up"
-                >
-                  <span aria-hidden="true" className="absolute top-6 right-6 text-4xl font-black text-[#8DBD42]/10 select-none font-serif">
-                    {item.step}
-                  </span>
-                  <div className="w-10 h-10 rounded-none bg-[#8DBD42]/10 text-[#44781a] flex items-center justify-center font-bold text-sm mb-4 font-serif">
-                    {idx + 1}
-                  </div>
-                  <h3 className="font-bold text-[#3F4143] text-lg mb-2 font-serif">
-                    {item.title}
-                  </h3>
-                  <p className="text-[#3F4143]/80 text-sm leading-relaxed font-sans">
-                    {item.desc}
-                  </p>
-                </FadeIn>
-              ))}
-            </div>
+            <FadeIn direction="up" className="relative max-w-6xl mx-auto">
+              {/* horizontal track behind the markers (desktop only) */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute top-[21px] left-[10%] right-[10%] h-[2px] bg-[#8DBD42]/25"
+              />
+              <ol className="grid gap-y-10 lg:grid-cols-5 lg:gap-x-6">
+                {[
+                  {
+                    num: "01",
+                    title: "Emergency Response",
+                    desc: "We respond to your call, assess the damage, and determine the immediate steps needed to protect your property.",
+                  },
+                  {
+                    num: "02",
+                    title: "Water Removal & Mitigation",
+                    desc: "We remove standing water and affected materials as necessary to prevent further damage.",
+                  },
+                  {
+                    num: "03",
+                    title: "Structural Drying",
+                    desc: "We install drying equipment and monitor moisture levels until affected materials reach appropriate drying standards.",
+                  },
+                  {
+                    num: "04",
+                    title: "Insurance & Repair Planning",
+                    desc: "We document the damage, prepare repair estimates, and coordinate with your insurance adjuster.",
+                  },
+                  {
+                    num: "05",
+                    title: "Complete Reconstruction",
+                    desc: "Our construction team completes the necessary repairs to restore your property to its pre-loss condition.",
+                  },
+                ].map((item, idx, arr) => (
+                  <li
+                    key={item.num}
+                    className="relative flex gap-5 lg:flex-col lg:items-center lg:gap-0 lg:text-center"
+                  >
+                    {/* vertical connector to next step (mobile only) */}
+                    {idx < arr.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className="lg:hidden absolute left-[21px] top-12 -bottom-10 w-[2px] bg-[#8DBD42]/25"
+                      />
+                    )}
+                    <span className="relative z-10 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#8DBD42] text-white font-bold text-sm font-serif">
+                      {item.num}
+                    </span>
+                    <div className="lg:mt-5 lg:px-2">
+                      <h3 className="font-bold text-[#3F4143] text-base md:text-lg font-serif">
+                        {item.title}
+                      </h3>
+                      <p className="text-[#3F4143]/90 text-sm leading-relaxed font-sans mt-1">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </FadeIn>
           </Container>
         </Section>
 
