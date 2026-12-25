@@ -299,14 +299,24 @@ export default function StormRecovery() {
         {/* The four things we do, once */}
         <section className="py-12 md:py-24 bg-white">
           <Container>
-            <div className="max-w-2xl">
-              <h2 className="text-3xl md:text-[42px] leading-tight font-bold font-serif text-[#1f2a24]">
-                You make one call. We take it from there.
-              </h2>
-              <p className="mt-4 text-[18px] leading-relaxed text-[#3F4143]">
-                No juggling a tree company, a roofer, a water damage company,
-                and a contractor. We handle all of it.
-              </p>
+            <div className="grid md:grid-cols-[1fr_minmax(0,456px)] gap-6 md:gap-14 items-center">
+              <div className="max-w-2xl">
+                <h2 className="text-3xl md:text-[42px] leading-tight font-bold font-serif text-[#1f2a24]">
+                  You make one call. We take it from there.
+                </h2>
+                <p className="mt-4 text-[18px] leading-relaxed text-[#3F4143]">
+                  No juggling a tree company, a roofer, a water damage company,
+                  and a contractor. We handle all of it.
+                </p>
+              </div>
+              <img
+                src="/photo/heritage-truck-crane-home.webp"
+                alt="Heritage Restoration truck and a crane parked at a two-story home"
+                width={456}
+                height={456}
+                loading="lazy"
+                className="w-full aspect-[6/5] md:aspect-square object-cover object-bottom"
+              />
             </div>
             <ol className="mt-8 sm:mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6 sm:gap-y-10">
               {STEPS.map((s, i) => (
