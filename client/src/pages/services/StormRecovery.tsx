@@ -196,7 +196,7 @@ function Closing() {
             </p>
           </div>
           <div className="grid grid-cols-2 sm:flex gap-3 flex-shrink-0">
-            <CallButton>Call Us for Advice</CallButton>
+            <CallButton>Call Us</CallButton>
             <InfoLink dark />
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function StormRecovery() {
                 with it alone.
               </p>
               <div className="mt-5 sm:mt-8 grid grid-cols-2 sm:flex gap-3 lg:gap-4 lg:[&_a]:text-[15px]">
-                <CallButton>Call Us for Advice</CallButton>
+                <CallButton>Call Us</CallButton>
                 <InfoLink dark />
               </div>
               <p className="mt-5 sm:mt-6 text-[16px] leading-relaxed text-white/85 max-w-[500px]">
