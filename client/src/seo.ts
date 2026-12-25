@@ -231,10 +231,13 @@ export const WATER_SERVICE_SCHEMA = buildServiceSchema(
 );
 
 export const STORM_SERVICE_SCHEMA = buildServiceSchema(
-  "Storm Damage Recovery",
-  "Emergency storm damage recovery including roof tarping, tree removal coordination, structural stabilization, and full reconstruction for homes and businesses in Western Washington.",
+  "Fallen Tree & Storm Damage Repair",
+  "One-stop fallen tree damage repair for homes and businesses in Western Washington: tree removal, emergency roof tarping and board-ups, insurance coordination, drying, and full structural and interior reconstruction.",
   "/services/storm-recovery",
   [
+    "fallen tree damage repair",
+    "tree on house",
+    "fallen tree removal",
     "storm damage repair",
     "roof tarping",
     "wind damage restoration",
