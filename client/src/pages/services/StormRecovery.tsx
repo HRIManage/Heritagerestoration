@@ -251,20 +251,23 @@ export default function StormRecovery() {
         </script>
       </Helmet>
       <div className="bg-white pt-[120px] sm:pt-[116px] lg:pt-[132px]">
-        {/* Split hero: message left, photo right. On phones the photo takes
-            only the height left over, so both buttons clear the pinned call bar on the first screen. */}
-        <section className="grid lg:grid-cols-2 bg-[#173d24] text-white">
-          <div className="order-2 lg:order-1 relative z-10 -mt-5 sm:mt-0 flex items-center px-6 pb-10 sm:py-12 lg:py-16 lg:pl-[max(24px,calc((100vw-1200px)/2+24px))] lg:pr-16">
-            <div>
-              <h1 className="text-[32px] min-[390px]:text-[35px] sm:text-[40px] md:text-[56px] leading-[1.06] text-balance lg:text-wrap font-bold font-serif text-white">
+        {/* Split hero: message left, photo right. On desktop the text box, type
+            and height match the water page hero. On phones the photo takes only the height left over, so both buttons clear the pinned call bar on the first screen. */}
+        <section className="grid lg:grid-cols-[min(720px,58.333%)_1fr] lg:min-h-[calc(100svh-132px)] bg-[#173d24] text-white">
+          <div className="order-2 lg:order-1 relative z-10 -mt-5 sm:mt-0 flex items-center px-6 pb-10 sm:py-12 lg:py-16 lg:pl-16">
+            <div className="lg:-mb-2.5">
+              <span className="hidden lg:flex mb-6 text-[#8DBD42] uppercase tracking-[0.25em] text-xs font-black items-center gap-2">
+                <span className="w-6 h-[2px] bg-[#8DBD42]" /> Emergency Service
+              </span>
+              <h1 className="text-[32px] min-[390px]:text-[35px] sm:text-[40px] md:text-[56px] lg:text-6xl leading-[1.06] lg:leading-tight text-balance font-bold font-serif text-white">
                 Tree on your house? One call handles it all.
               </h1>
-              <p className="mt-3 sm:mt-6 text-[16px] sm:text-[18px] leading-normal sm:leading-relaxed text-white/90 max-w-[500px]">
+              <p className="mt-3 sm:mt-6 text-[16px] sm:text-[18px] leading-normal sm:leading-relaxed text-white/90 lg:text-white/85 max-w-[500px] lg:max-w-xl lg:font-light">
                 We handle the tree removal, repair the damage, and advocate for
                 you with the insurance company, so you don&rsquo;t have to deal
                 with it alone.
               </p>
-              <div className="mt-5 sm:mt-8 grid grid-cols-2 sm:flex gap-3">
+              <div className="mt-5 sm:mt-8 grid grid-cols-2 sm:flex gap-3 lg:gap-4 lg:[&_a]:text-[15px]">
                 <CallButton>Call Us for Advice</CallButton>
                 <InfoLink dark />
               </div>
@@ -273,7 +276,7 @@ export default function StormRecovery() {
               </p>
             </div>
           </div>
-          <div className="order-1 lg:order-2 relative overflow-hidden h-[clamp(104px,calc(100svh-466px),300px)] sm:h-[380px] lg:h-auto lg:min-h-[620px]">
+          <div className="order-1 lg:order-2 relative overflow-hidden h-[clamp(104px,calc(100svh-466px),300px)] sm:h-[380px] lg:h-auto">
             <picture>
               <source
                 media="(max-width: 1023px)"
