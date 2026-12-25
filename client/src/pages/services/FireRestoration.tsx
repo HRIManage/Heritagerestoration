@@ -321,7 +321,7 @@ export default function FireRestoration() {
                     "60-minute emergency response time, 24/7 availability",
                     "IICRC certified restoration professionals",
                     "Fully bonded and insured with comprehensive coverage",
-                    "Direct insurance company negotiation and advocacy",
+                    "Direct insurance company coordination and advocacy",
                     "DocuSketch 3D documentation for claims",
                     "Xactimate detailed estimates and scope management",
                     "5-year warranty on workmanship",
