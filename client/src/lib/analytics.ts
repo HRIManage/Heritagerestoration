@@ -26,24 +26,15 @@ export const GOOGLE_ADS_LEAD_LABEL =
 export const META_PIXEL_ID = env.VITE_META_PIXEL_ID || "XXXXXXXXXXXXXXX";
 
 /**
- * Google Ads "calls from a website" conversion (dynamic number replacement).
+ * Google Ads account tag. Registering it keeps the conversion linker on, so ad
+ * clicks can still be matched to form fills and phone taps.
  *
- * This swaps the displayed phone number and `tel:` links for a Google
- * forwarding number for eligible Google Ads visitors, so Ads can attribute the
- * resulting phone calls. It is NOT an on-site conversion *event* — Google counts
- * the forwarded call server-side — so it does not duplicate the form / phone
- * conversions already imported into Google Ads from GA4.
- *
- * Unlike the GA4 / Meta IDs above, this conversion ID is public (it ships in the
- * client bundle regardless) and is hardcoded so number-forwarding works in
- * production on deploy without an extra Vercel env var. An env var still wins if
- * provided. It attaches to the SAME gtag instance as GA4 — no second tag, no
- * second dataLayer.
+ * Do NOT add `phone_conversion_number` ("calls from a website") here: it swaps
+ * the phone number shown across the site for a Google forwarding number, and
+ * the owner had it removed on 2026-12-25. Calls are measured as taps on `tel:`
+ * links instead (the `phone_call_click` event, see trackCallClick).
  */
-export const GOOGLE_ADS_CALL_CONVERSION =
-  env.VITE_GOOGLE_ADS_CALL_CONVERSION || "AW-818381631/ep02CM323skdEL-GnoYD";
-export const GOOGLE_ADS_PHONE_NUMBER =
-  env.VITE_GOOGLE_ADS_PHONE_NUMBER || "(360) 456-1886";
+const GOOGLE_ADS_ACCOUNT_ID = "AW-818381631";
 
 const isPlaceholder = (v: string) => !v || v.includes("XXXX");
 
@@ -51,11 +42,6 @@ export const gaConfigured = () => !isPlaceholder(GA4_ID);
 export const adsConfigured = () =>
   !isPlaceholder(GOOGLE_ADS_ID) && !isPlaceholder(GOOGLE_ADS_LEAD_LABEL);
 export const pixelConfigured = () => !isPlaceholder(META_PIXEL_ID);
-/** The Google Ads call-conversion is set iff it looks like "AW-123/Label". */
-export const callConversionConfigured = () =>
-  /^AW-[0-9]+\/[\w-]+$/.test(GOOGLE_ADS_CALL_CONVERSION);
-/** Ads account id (e.g. "AW-818381631") derived from the call-conversion. */
-const adsAccountId = () => GOOGLE_ADS_CALL_CONVERSION.split("/")[0];
 
 type GtagFn = (...args: unknown[]) => void;
 
@@ -172,7 +158,7 @@ export function initAnalytics() {
   if (typeof window === "undefined") return;
 
   // ── Google (GA4 + Ads share one gtag instance) ──────────────────────────
-  if (gaConfigured() || adsConfigured() || callConversionConfigured()) {
+  if (typeof window.gtag !== "function") {
     window.dataLayer = window.dataLayer || [];
     // IMPORTANT: gtag.js only treats dataLayer entries that are the native
     // `arguments` object as commands. Pushing a plain array (e.g. a rest-param
@@ -188,7 +174,7 @@ export function initAnalytics() {
       ? GA4_ID
       : adsConfigured()
         ? GOOGLE_ADS_ID
-        : adsAccountId();
+        : GOOGLE_ADS_ACCOUNT_ID;
     loadScript(`https://www.googletagmanager.com/gtag/js?id=${primaryId}`);
     // Page views for this SPA are handled by GA4 Enhanced Measurement, which
     // detects wouter's history.pushState navigation on its own — no manual
@@ -196,19 +182,9 @@ export function initAnalytics() {
     if (gaConfigured()) window.gtag("config", GA4_ID);
     if (adsConfigured()) window.gtag("config", GOOGLE_ADS_ID);
 
-    // Google Ads "calls from a website" — dynamic phone-number replacement.
-    // Config commands only (no conversion event fired here), so this adds no
-    // duplicate conversion. gtag installs a MutationObserver that keeps swapping
-    // numbers across wouter's client-side navigation, on mobile and desktop.
-    if (callConversionConfigured()) {
-      // Registering the Ads account turns on the conversion linker, which
-      // stores the gclid in the _gcl_aw first-party cookie so Google Ads
-      // attribution survives the client-side redirect to /thank-you.
-      window.gtag("config", adsAccountId());
-      window.gtag("config", GOOGLE_ADS_CALL_CONVERSION, {
-        phone_conversion_number: GOOGLE_ADS_PHONE_NUMBER,
-      });
-    }
+    // Conversion linker: stores the gclid in the _gcl_aw first-party cookie so
+    // Google Ads attribution survives the redirect to /thank-you.
+    window.gtag("config", GOOGLE_ADS_ACCOUNT_ID);
   }
 
   // ── Meta (Facebook) Pixel ───────────────────────────────────────────────
