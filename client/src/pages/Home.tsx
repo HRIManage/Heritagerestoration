@@ -758,7 +758,8 @@ export default function Home() {
             "@id": "https://www.firewaterstorm.com/#website",
             // The site name Google Search shows instead of the domain.
             name: "Heritage Restoration",
-            alternateName: "Heritage Restoration Inc.",
+            // Backup names, in order of preference, if Google passes on the main name.
+            alternateName: ["Heritage Restoration WA", "Heritage Restoration Inc."],
             url: "https://www.firewaterstorm.com/",
             inLanguage: "en-US",
             publisher: { "@id": "https://www.firewaterstorm.com/#business" },
